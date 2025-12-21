@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GitHub User Search</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f7f9fc; --card:#fff; --text:#0f172a; --muted:#55627a; --border:#e5e7eb;
+      --chip:#f1f5f9; --chip-text:#0f172a; --accent:#2563eb; --accent-hover:#1d4ed8;
+      --input-bg:#fff; --input-border:#d1d5db; --input-placeholder:#94a3b8;
+      --shadow:0 6px 24px rgba(15,23,42,.08); --ring:0 0 0 3px rgba(37,99,235,.15);
+      --success:#16a34a; --danger:#dc2626;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;background:radial-gradient(1200px 600px at 30% -10%, #eaf0ff 0%, var(--bg) 55%);
+      color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif
+    }
+    .container{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+    .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .title{font-size:22px;font-weight:800}
+    .badge{background:#fff;border:1px solid var(--border);padding:6px 10px;border-radius:999px;color:var(--muted);font-size:12px;box-shadow:var(--shadow)}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+    /* Keep desktop layout, prevent overflow with minmax(0,1fr) */
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    label{font-size:13px;color:var(--muted);display:block;margin:6px 0}
+    input[type="text"],input[type="date"],input[type="number"],select{
+      width:100%;padding:12px;border-radius:10px;background:var(--input-bg);color:var(--text);
+      border:1px solid var(--input-border);outline:none;transition:border .15s,box-shadow .15s
+    }
+    input::placeholder{color:var(--input-placeholder)}
+    input:focus,select:focus{border-color:var(--accent);box-shadow:var(--ring)}
+    .controls{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+    .check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+    button{background:var(--accent);color:#fff;border:none;padding:12px 16px;border-radius:10px;cursor:pointer;font-weight:700;
+      box-shadow:0 8px 16px rgba(37,99,235,.25);transition:transform .05s,background .15s}
+    button:hover{background:var(--accent-hover)}
+    button:active{transform:translateY(1px)}
+    .results{margin-top:20px}
+    .meta{color:var(--muted);font-size:13px;margin-bottom:12px}
+    .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+
+    .user-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:grid;
+      grid-template-columns:56px 1fr;gap:12px;align-items:center;box-shadow:var(--shadow)}
+
+    /* avatar mailto */
+    .avatar-mail{display:block;border-radius:12px}
+    .avatar-mail:focus{outline:none;box-shadow:var(--ring)}
+    .avatar{width:56px;height:56px;border-radius:12px;object-fit:cover;border:1px solid var(--border);display:block}
+
+    .name-row{display:flex;align-items:center;gap:8px}
+    .username{color:#0b63f3;font-weight:700;text-decoration:none}
+    .username:hover{text-decoration:underline}
+    .chip{background:var(--chip);color:var(--chip-text);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:11px}
+    .chip.copy{cursor:pointer;user-select:none}
+    .chip.copy:focus{outline:none;box-shadow:var(--ring)}
+    .dim{color:var(--muted);font-size:12px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+    .nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:inline-block}
+    .pagination{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:10px;flex-wrap:wrap}
+    .pager-group{display:flex;align-items:center;gap:10px}
+    .pager-btn{background:#fff;border:1px solid var(--input-border);color:var(--text);box-shadow:var(--shadow)}
+    .pager-btn[disabled]{opacity:.5;cursor:not-allowed}
+    .count{color:var(--muted);font-size:13px}
+    .footer-note{margin-top:14px;color:var(--muted);font-size:12px}
+    /* Ensure no horizontal scroll */
+    body{overflow-x:hidden}
+    /* Stack gracefully on smaller screens */
+    @media (max-width:900px){.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr}}
+    
+    /* Help inputs shrink inside grid columns */
+    input[type="text"],input[type="date"],input[type="number"],select{min-width:0}
+
+    /* Toast */
+    .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:var(--text);
+      border:1px solid var(--border);padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+      transition:opacity .2s, transform .2s; font-weight:600}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+    .toast .ok{color:var(--success);margin-right:6px}
+    .error{color:var(--danger)}
+
+    /* Loading */
+    .loading{display:none;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-weight:600}
+    .loading.show{display:inline-flex}
+    .spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Secondary buttons */
+    .secondary-btn{background:#fff;color:var(--text);border:1px solid var(--input-border);box-shadow:var(--shadow)}
+
+    /* Toggle (for theme or other actions) */
+    .toggle{background:#fff;color:var(--text);border:1px solid var(--border)}
+
+    /* Dark theme */
+    :root[data-theme="dark"]{
+      --bg:#0b1220; --card:#0f172a; --text:#e5e7eb; --muted:#94a3b8; --border:#1f2937;
+      --chip:#0b1220; --chip-text:#e5e7eb; --accent:#3b82f6; --accent-hover:#2563eb;
+      --input-bg:#0b1220; --input-border:#374151; --input-placeholder:#6b7280;
+      --shadow:0 6px 24px rgba(0,0,0,.35); --ring:0 0 0 3px rgba(59,130,246,.25);
+    }
+    /* Alternative UI "Glass" style */
+    :root[data-ui="glass"]{
+      --bg:#0a0f1e;
+      --card:rgba(17,24,39,.55);
+      --text:#e8edf6;
+      --muted:#a5b1c5;
+      --border:#1f2a40;
+      --chip:rgba(10,15,30,.55);
+      --chip-text:#e8edf6;
+      --accent:#8b5cf6; /* violet */
+      --accent-hover:#7c3aed;
+      --input-bg:rgba(10,15,30,.45);
+      --input-border:#22304a;
+      --input-placeholder:#95a0b4;
+      --shadow:0 10px 30px rgba(0,0,0,.4);
+      --ring:0 0 0 3px rgba(139,92,246,.25);
+    }
+    :root[data-ui="glass"] body{
+      background: radial-gradient(900px 500px at 10% -20%, #172036 0%, #0a0f1e 55%),
+                  radial-gradient(700px 400px at 110% 20%, rgba(124,58,237,.25), transparent 60%),
+                  radial-gradient(600px 500px at -10% 120%, rgba(56,189,248,.15), transparent 60%);
+      color: var(--text);
+    }
+    :root[data-ui="glass"] .card{
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.06);
+      backdrop-filter: blur(10px) saturate(120%);
+    }
+    :root[data-ui="glass"] .badge{background:rgba(255,255,255,.08); color:var(--text)}
+    :root[data-ui="glass"] .secondary-btn{background:rgba(255,255,255,.08); color:var(--text); border:1px solid rgba(255,255,255,.12)}
+    :root[data-ui="glass"] input[type="text"],
+    :root[data-ui="glass"] input[type="date"],
+    :root[data-ui="glass"] input[type="number"],
+    :root[data-ui="glass"] select{
+      background: var(--input-bg);
+      border-color: var(--input-border);
+      color: var(--text);
+    }
+    :root[data-ui="glass"] button{
+      background-image: linear-gradient(135deg, var(--accent), #22d3ee);
+      border: 1px solid rgba(255,255,255,.15);
+      color: #0b1220;
+      text-shadow: 0 1px 0 rgba(255,255,255,.25);
+    }
+    :root[data-ui="glass"] button.secondary-btn{
+      background-image: none;
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+    }
+    :root[data-ui="glass"] .user-card{background: var(--card); border-color: rgba(255,255,255,.08)}
+    :root[data-ui="glass"] .avatar{border-color: rgba(255,255,255,.12)}
+    
+    .ui-style-label{font-size:12px;color:var(--muted)}
+    .ui-select{padding:8px 10px;border-radius:10px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">🌐 GitHub User Search</div>
+      <div class="badge">Keyword · Country · Created Dates · Email Filter · Avatars · Pagination</div>
+    </div>
+
+    <div class="card">
+      <form id="searchForm">
+        <div class="grid-2">
+          <div>
+            <label>Keyword</label>
+            <input type="text" id="keyword" placeholder='e.g., "golang", "react", "machine learning"'>
+          </div>
+          <div>
+            <label>Country / Location</label>
+            <input type="text" id="country" placeholder="e.g., Poland, Germany, San Francisco">
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div>
+            <label>Created From</label>
+            <input type="date" id="createdFrom">
+          </div>
+          <div>
+            <label>Created To</label>
+            <input type="date" id="createdTo">
+          </div>
+          <div>
+            <label>Per Page (max 100)</label>
+            <input type="number" id="perPage" min="1" max="100" value="20">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>Your name (used in email)</label>
+            <input type="text" id="senderName" placeholder="e.g., Alice Chen">
+          </div>
+          <div>
+            <label>Compose with</label>
+            <select id="composeProvider">
+              <option value="mailto">Default mail app</option>
+              <option value="gmail">Gmail (web)</option>
+              <option value="outlook">Outlook.com</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Email template selection -->
+        <div class="controls" style="margin-top:8px;">
+          <span class="check" style="padding-right:6px;">Email template:</span>
+          <label class="check"><input type="radio" name="emailTpl" id="tpl-opportunity" value="opportunity" checked> Opportunity to Collaborate</label>
+          <label class="check"><input type="radio" name="emailTpl" id="tpl-recruiter" value="recruiter"> Recruiter (Senior Developer)</label>
+        </div>
+
+        <div class="controls">
+          <label class="check"><input type="checkbox" id="emailOnly" checked> Only users with an email</label>
+          <label class="check"><input type="checkbox" id="scrapeWebsite"> Try to parse email from website (slower)</label>
+          <label class="check"><input type="checkbox" id="scrapeReadme"> Try to parse email from profile README</label>
+          <button id="searchBtn" type="submit">Search</button>
+          <button id="resetBtn" type="button" class="secondary-btn">Reset</button>
+          <button id="toggleTheme" type="button" class="toggle chip">Dark</button>
+          <button id="toggleStyle" type="button" class="toggle chip">Classic</button>
+          <span id="loading" class="loading" aria-live="polite"><span class="spinner"></span> Searching…</span>
+        </div>
+      </form>
+    </div>
+
+    <div class="results" id="results" style="display:none;">
+      <div class="meta" id="meta"></div>
+      <div class="controls" id="resultActions" style="display:none;">
+        <button class="secondary-btn" id="copyEmailsBtn" type="button" title="Copy all emails on this page">Copy Emails</button>
+        <button class="secondary-btn" id="exportCsvBtn" type="button" title="Download CSV for this page">Export CSV</button>
+      </div>
+      <div class="list" id="list"></div>
+
+      <div class="pagination">
+        <div class="pager-group">
+          <button class="pager-btn" id="prevBtn">◀ Prev</button>
+          <button class="pager-btn" id="nextBtn">Next ▶</button>
+        </div>
+        <div class="count" id="countInfo"></div>
+      </div>
+
+      <div class="footer-note">
+        Tip: Add a GitHub token in <code>.env</code> to raise rate limits (5,000 req/hr).
+        Only public profile emails are shown; optional website parsing may surface an email from the user’s homepage.
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy/feedback toast -->
+  <div id="toast" class="toast"><span class="ok">✔</span><span id="toastText">Copied</span></div>
+
+  <script>
+    // ---------- constants (your job link) ----------
+    const JOB_LINK = "https://docs.google.com/document/d/1l886kGgvB_a9AYCFepSxbcOXTE86jgOx7NJkPAcVj0I/edit?tab=t.pdncpgx81jy0#heading=h.4orukig2d4zl";
+    const SUBJECT_RECRUITER = "Senior Developer Opportunity (Laravel + React)";
+    const SUBJECT_OPPORTUNITY = "Opportunity to Collaborate";
+
+    // ---------- DOM ----------
+    const form = document.getElementById("searchForm");
+    const results = document.getElementById("results");
+    const meta = document.getElementById("meta");
+    const list = document.getElementById("list");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const countInfo = document.getElementById("countInfo");
+    const toast = document.getElementById("toast");
+    const toastText = document.getElementById("toastText");
+    const toastIcon = toast.querySelector('.ok');
+    if (toastIcon) toastIcon.textContent = '✓';
+    const composeProviderEl = document.getElementById("composeProvider");
+    const uiStyleEl = document.getElementById("uiStyle");
+    const toggleStyleBtn = document.getElementById("toggleStyle");
+    const senderNameEl = document.getElementById("senderName");
+    const loadingEl = document.getElementById("loading");
+    const toggleThemeBtn = document.getElementById("toggleTheme");
+    const copyEmailsBtn = document.getElementById("copyEmailsBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const resultActions = document.getElementById("resultActions");
+    const searchBtn = document.getElementById("searchBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let lastPayload = null;
+    let lastUsers = [];
+
+    // Apply alternative UI by default and allow switching
+    function applyUiStyle(style){
+      document.documentElement.dataset.ui = style;
+      if (toggleStyleBtn) toggleStyleBtn.textContent = style === 'glass' ? 'Classic' : 'Glass';
+    }
+    (function initUiStyle(){
+      const saved = localStorage.getItem('uiStyle') || 'glass';
+      applyUiStyle(saved);
+      if (uiStyleEl) uiStyleEl.value = saved;
+      if (uiStyleEl) uiStyleEl.addEventListener('change', ()=>{
+        const val = uiStyleEl.value || 'classic';
+        localStorage.setItem('uiStyle', val);
+        applyUiStyle(val);
+      });
+      if (toggleStyleBtn) toggleStyleBtn.addEventListener('click', ()=>{
+        const current = document.documentElement.dataset.ui || 'classic';
+        const next = current === 'glass' ? 'classic' : 'glass';
+        localStorage.setItem('uiStyle', next);
+        applyUiStyle(next);
+      });
+    })();
+
+    function showToast(text){
+      toastText.textContent = text || "Copied";
+      toast.classList.add("show");
+      setTimeout(()=>toast.classList.remove("show"), 1200);
+    }
+
+    // Clipboard helper with legacy fallback
+    async function copyToClipboard(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast("Copied: " + text);
+      }catch{
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("Copied: " + text); }
+        catch { showToast("Copy failed"); }
+        finally { document.body.removeChild(ta); }
+      }
+    }
+
+    function queryToText(q){
+      return `keyword="${q.keyword || ""}", country="${q.country || ""}", created ${q.createdFrom || "…"} .. ${q.createdTo || "…"}, perPage=${q.perPage}, page=${q.page}, emailOnly=${q.emailOnly ? "Yes" : "No"}, scrapeWebsite=${q.scrapeWebsite ? "Yes" : "No"}`;
+    }
+
+    // Compose URLs (fallbacks if mailto is blocked)
+    function gmailHref(email, subject, body) {
+      return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+    function outlookHref(email, subject, body) {
+      return `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(email)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    // New email body (recruiter template)
+    function buildEmailBodyV2(receiverName, senderName){
+      const r = receiverName || "there";
+      const s = senderName || "";
+      return [
+        `Hi ${r},`,
+        "",
+        "I hope you're doing well.",
+        "",
+        "I'm reaching out regarding an exciting Senior Developer opportunity with one of our clients - a rapidly growing, Agile-driven company modernizing their software platform.",
+        "",
+        "They're looking for an experienced developer with strong Laravel (PHP) and React.js skills to join their core engineering team. You'll work on both existing and new systems, contribute to architectural discussions, and help shape best practices across testing, automation, and team mentorship.",
+        "",
+        "Key Highlights:",
+        "",
+        "- 5+ years of commercial development experience",
+        "- Strong PHP 7/8 and Laravel background",
+        "- Hands-on React.js or Vue.js experience",
+        "- Solid grasp of SOLID principles and TDD",
+        "- SQL / MySQL / PostgreSQL expertise",
+        "- Exposure to Docker, AWS, or microservices is a plus",
+        "",
+        "You'll be joining at an exciting time, with multiple upgrades and refactors underway, and plenty of input on architecture and approach.",
+        "",
+        "If you're interested, please reply with your latest CV, availability, and preferred rate or salary range, and I'll be happy to share more details about the company and the project.",
+        "",
+        "Looking forward to hearing from you.",
+        "",
+        "Best regards,",
+        `${s}`
+      ].join("\n");
+    }
+
+    // Build final email using your template
+    function buildEmailBody(receiverName, senderName){
+      const r = receiverName || "there";
+      const s = senderName || "";
+      return [
+        `Hi ${r},`,
+        "",
+        `I hope you're having a fantastic day! My name is ${s}, and I’m reaching out because your GitHub profile truly stood out to me. Your passion and expertise shine through your projects, and I believe you’d thrive in an environment that values creativity and innovation.`,
+        "",
+        "We're assembling a dynamic team of talented engineers who love solving real-world problems and pushing boundaries. I think your skills and perspective would make a huge impact here!",
+        "",
+        `Check out the opportunity: ${JOB_LINK}`,
+        "",
+        "If this sparks your interest, I’d love to chat and learn more about your journey, as well as share what makes our team special.",
+        "",
+        "Let’s connect soon!",
+        "",
+        "Best wishes,",
+        `${s}`
+      ].join("\n");
+    }
+
+    function getSelectedTemplate(){
+      const opp = document.getElementById('tpl-opportunity');
+      return opp && opp.checked ? 'opportunity' : 'recruiter';
+    }
+
+    function buildOpportunityEmailBody(receiverName, senderName){
+      const r = receiverName || "there";
+      const s = senderName || "";
+      return [
+        "Hi " + r + ",",
+        "",
+        "I hope you're having a fantastic day! My name is " + s + ", and I'm reaching out because your GitHub profile truly stood out to me. Your passion and expertise shine through your projects, and I believe you'd thrive in an environment that values creativity and innovation.",
+        "",
+        "We're assembling a dynamic team of talented engineers who love solving real-world problems and pushing boundaries. I think your skills and perspective would make a huge impact here!",
+        "",
+        "Check out the opportunity: " + JOB_LINK,
+        "",
+        "If this sparks your interest, I'd love to chat and learn more about your journey, as well as share what makes our team special.",
+        "",
+        "Let's connect soon!",
+        "",
+        "Best wishes,",
+        s
+      ].join("\n");
+    }
+
+    function buildComposeLink(provider, email, receiverName, username, senderName) {
+      const nameForReceiver = receiverName || username || "there";
+      const tpl = getSelectedTemplate();
+      const subject = tpl === 'opportunity' ? SUBJECT_OPPORTUNITY : SUBJECT_RECRUITER;
+      const body = tpl === 'opportunity'
+        ? buildOpportunityEmailBody(nameForReceiver, senderName)
+        : buildEmailBodyV2(nameForReceiver, senderName);
+
+      if (provider === "gmail")   return gmailHref(email, subject, body);
+      if (provider === "outlook") return outlookHref(email, subject, body);
+      // default: mailto
+      return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    function renderUsers(users){
+      list.innerHTML = "";
+      const provider = composeProviderEl ? composeProviderEl.value : "mailto";
+      const senderName = senderNameEl.value.trim();
+
+      users.forEach(u=>{
+        const card = document.createElement("div");
+        card.className = "user-card";
+
+        // Avatar: compose link if email exists; otherwise plain span
+        const avatar = u.email
+          ? `<a class="avatar-mail" href="${buildComposeLink(provider, u.email, u.name, u.username, senderName)}" target="${provider==='mailto' ? '_self' : '_blank'}" rel="noopener" title="Email ${u.name || u.username}">
+               <img class="avatar" src="${u.avatarUrl || ""}" alt="${u.username}">
+             </a>`
+          : `<span class="avatar-mail" title="No email for this user">
+               <img class="avatar" src="${u.avatarUrl || ""}" alt="${u.username}">
+             </span>`;
+
+        card.innerHTML = `
+          ${avatar}
+          <div>
+            <div class="name-row">
+              <a class="username" href="${u.profile}" target="_blank">@${u.username}</a>
+              ${u.name ? `<span class="chip copy" role="button" tabindex="0" data-copy="${u.name}" title="Click to copy name">${u.name}</span>` : ""}
+            </div>
+            <div class="row">
+              ${u.email
+                ? `<span class="chip copy" role="button" tabindex="0" data-copy="${u.email}" title="Click to copy email">${u.email}</span>`
+                : `<span class="chip">No email</span>`}
+              ${u.location ? `<span class="chip">${u.location}</span>` : ""}
+              ${u.company ? `<span class="chip">${u.company}</span>` : ""}
+              ${u.createdAt ? `<span class="chip">${new Date(u.createdAt).toISOString().slice(0,10)}</span>` : ""}
+            </div>
+            ${u.blog ? `<div class="dim nowrap" title="${u.blog}">🔗 <a class="username" href="${u.blog}" target="_blank">${u.blog}</a></div>` : ""}
+          </div>
+        `;
+
+        list.appendChild(card);
+      });
+    }
+
+    // Copy chips (click + keyboard)
+    list.addEventListener("click",(e)=>{
+      const el = e.target.closest(".copy[data-copy]");
+      if(el){ copyToClipboard(el.getAttribute("data-copy")); }
+    });
+    list.addEventListener("keydown",(e)=>{
+      const el = e.target.closest(".copy[data-copy]");
+      if(el && (e.key === "Enter" || e.key === " ")){
+        e.preventDefault();
+        copyToClipboard(el.getAttribute("data-copy"));
+      }
+    });
+
+    // If avatar has no email (it's a span, not a link), show toast
+    list.addEventListener("click",(e)=>{
+      const noMail = e.target.closest(".avatar-mail:not(a)");
+      if(noMail){
+        e.preventDefault();
+        showToast("No email for this user");
+      }
+    });
+
+    async function runSearch(payload){
+      const res = await fetch("/github/search-users",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload)
+      });
+      const data = await res.json();
+      lastUsers = data && Array.isArray(data.users) ? data.users : [];
+
+      if(data.error){
+        meta.innerHTML = `<span class="error">Error:</span> ${data.message || data.error}`;
+        results.style.display = "block";
+        return;
+      }
+
+      renderUsers(data.users || []);
+      resultActions.style.display = (data.users && data.users.length) ? "flex" : "none";
+      const estimatedPages = Math.ceil(Math.min(data.totalCountRaw || 0, 1000) / (data.query.perPage || 20));
+
+      meta.textContent = queryToText(data.query);
+      countInfo.textContent = 'GitHub total (raw): ' + (data.totalCountRaw || 0) + ' | Page ' + (data.query.page) + ' of ~' + estimatedPages + ' | This page after filter: ' + data.totalCountAfterFilter;
+      countInfo.textContent = `GitHub total (raw): ${data.totalCountRaw || 0} · Page ${data.query.page} of ~${estimatedPages} · This page after filter: ${data.totalCountAfterFilter}`;
+
+      // Keep query for paging
+      lastPayload = data.query;
+
+      prevBtn.disabled = (data.query.page <= 1);
+      nextBtn.disabled = (data.users || []).length === 0 || data.query.page >= estimatedPages;
+
+      results.style.display = "block";
+    }
+
+    // Simple loading wrapper for async actions
+    async function withLoading(fn){
+      try{
+        loadingEl && loadingEl.classList.add('show');
+        if (searchBtn) searchBtn.disabled = true;
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        await fn();
+      } finally {
+        loadingEl && loadingEl.classList.remove('show');
+        if (searchBtn) searchBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const payload = {
+        keyword: document.getElementById("keyword").value.trim(),
+        country: document.getElementById("country").value.trim(),
+        createdFrom: document.getElementById("createdFrom").value.trim(),
+        createdTo: document.getElementById("createdTo").value.trim(),
+        perPage: parseInt(document.getElementById("perPage").value,10) || 20,
+        page: 1,
+        emailOnly: document.getElementById("emailOnly").checked,
+        scrapeWebsite: document.getElementById("scrapeWebsite").checked,
+        scrapeReadme: document.getElementById("scrapeReadme").checked
+      };
+      await withLoading(()=>runSearch(payload));
+    });
+
+    prevBtn.addEventListener("click", async ()=>{
+      if(!lastPayload) return;
+      await withLoading(()=>runSearch({ ...lastPayload, page: Math.max(1, (lastPayload.page || 1) - 1) }));
+    });
+
+    nextBtn.addEventListener("click", async ()=>{
+      if(!lastPayload) return;
+      await withLoading(()=>runSearch({ ...lastPayload, page: (lastPayload.page || 1) + 1 }));
+    });
+
+    // Rebuild avatar compose links when provider or sender name changes
+    composeProviderEl.addEventListener("change", ()=>{
+      if(lastPayload){ withLoading(()=>runSearch({ ...lastPayload })); }
+    });
+    senderNameEl.addEventListener("change", ()=>{
+      if(lastPayload){ withLoading(()=>runSearch({ ...lastPayload })); }
+    });
+
+    // Reset form and clear results
+    resetBtn.addEventListener("click", ()=>{
+      form.reset();
+      document.getElementById("perPage").value = 20;
+      results.style.display = "none";
+      list.innerHTML = "";
+      meta.textContent = "";
+      countInfo.textContent = "";
+      resultActions.style.display = "none";
+      lastPayload = null;
+      lastUsers = [];
+    });
+
+    // Copy all emails from current page
+    copyEmailsBtn.addEventListener("click", ()=>{
+      if(!lastUsers || !lastUsers.length){
+        showToast("No results yet");
+        return;
+      }
+      const emails = lastUsers.map(u=>u.email).filter(Boolean);
+      if(!emails.length){
+        showToast("No emails to copy");
+        return;
+      }
+      copyToClipboard(emails.join("\n"));
+    });
+
+    // Export CSV of current page
+    exportCsvBtn.addEventListener("click", ()=>{
+      if(!lastUsers || !lastUsers.length){
+        showToast("No results yet");
+        return;
+      }
+      const rows = [
+        ["username","name","email","location","company","createdAt","profile","blog"],
+        ...lastUsers.map(u=>[
+          u.username||"",
+          u.name||"",
+          u.email||"",
+          u.location||"",
+          u.company||"",
+          u.createdAt||"",
+          u.profile||"",
+          u.blog||""
+        ])
+      ];
+      const escape = (v)=>`"${String(v).replace(/"/g,'""')}"`;
+      const csv = rows.map(r=>r.map(escape).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const ts = new Date().toISOString().replace(/[:.]/g,'-');
+      a.download = `github-users-${ts}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{
+        URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      }, 0);
+    });
+
+    // Theme toggle with persistence
+    function applyTheme(theme){
+      document.documentElement.setAttribute('data-theme', theme);
+      toggleThemeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+    }
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    applyTheme(savedTheme);
+    toggleThemeBtn.addEventListener('click', ()=>{
+      const next = (localStorage.getItem('theme') || 'light') === 'light' ? 'dark' : 'light';
+      localStorage.setItem('theme', next);
+      applyTheme(next);
+    });
+  </script>
+</body>
+</html>
