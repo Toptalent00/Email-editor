@@ -1,276 +1,599 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>GitHub User Search</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#f7f9fc; --card:#fff; --text:#0f172a; --muted:#55627a; --border:#e5e7eb;
-      --chip:#f1f5f9; --chip-text:#0f172a; --accent:#2563eb; --accent-hover:#1d4ed8;
-      --input-bg:#fff; --input-border:#d1d5db; --input-placeholder:#94a3b8;
-      --shadow:0 6px 24px rgba(15,23,42,.08); --ring:0 0 0 3px rgba(37,99,235,.15);
-      --success:#16a34a; --danger:#dc2626;
+      --bg:#f6f1e9;
+      --panel:#ffffff;
+      --surface:#fff7ec;
+      --text:#1b1f24;
+      --muted:#5b6875;
+      --border:#eadfce;
+      --chip:#f2e9db;
+      --accent:#157a6e;
+      --accent-strong:#0f6a59;
+      --accent-2:#f2a33b;
+      --shadow:0 18px 40px rgba(20,26,32,.08);
+      --ring:0 0 0 3px rgba(21,122,110,.22);
+      --success:#16804b;
+      --danger:#d14848;
+      --radius:18px;
+      --radius-sm:12px;
+      --font-display:"Space Grotesk","IBM Plex Sans",sans-serif;
+      --font-body:"IBM Plex Sans","Space Grotesk",sans-serif;
     }
+    *{box-sizing:border-box}
     html,body{height:100%}
     body{
-      margin:0;background:radial-gradient(1200px 600px at 30% -10%, #eaf0ff 0%, var(--bg) 55%);
-      color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif
+      margin:0;
+      color:var(--text);
+      font-family:var(--font-body);
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(242,163,59,.25), transparent 60%),
+        radial-gradient(900px 520px at 110% 10%, rgba(21,122,110,.22), transparent 60%),
+        linear-gradient(180deg, #f6f1e9 0%, #f7f3ed 45%, #f1ece4 100%);
+      position:relative;
+      overflow-x:hidden;
     }
-    .container{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
-    .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-    .title{font-size:22px;font-weight:800}
-    .badge{background:#fff;border:1px solid var(--border);padding:6px 10px;border-radius:999px;color:var(--muted);font-size:12px;box-shadow:var(--shadow)}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
-    /* Keep desktop layout, prevent overflow with minmax(0,1fr) */
-    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-    label{font-size:13px;color:var(--muted);display:block;margin:6px 0}
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background-image:repeating-linear-gradient(135deg, rgba(17,24,39,.05) 0, rgba(17,24,39,.05) 1px, transparent 1px, transparent 10px);
+      opacity:.35;
+      pointer-events:none;
+      z-index:-1;
+    }
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    code{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:6px;
+      padding:2px 6px;
+      font-size:12px;
+    }
+    .container{max-width:1200px;margin:0 auto;padding:32px 20px 72px;position:relative}
+    .hero{
+      display:grid;
+      grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+      gap:24px;
+      align-items:stretch;
+      margin-bottom:24px;
+      animation:rise .6s ease both;
+    }
+    .eyebrow{
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      font-size:11px;
+      font-weight:600;
+      color:var(--muted);
+    }
+    .hero-title{
+      font-family:var(--font-display);
+      font-size:clamp(30px,3.2vw,44px);
+      margin:8px 0 10px;
+      letter-spacing:-.02em;
+    }
+    .hero-sub{
+      font-size:15px;
+      color:var(--muted);
+      max-width:48ch;
+      line-height:1.6;
+    }
+    .hero-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+    .hero-card{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+      display:grid;
+      gap:12px;
+      animation:rise .6s ease both .08s;
+    }
+    .stat{display:grid;gap:4px}
+    .stat-label{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      color:var(--muted);
+      font-weight:600;
+    }
+    .stat-value{font-weight:600}
+    .hero-callout{
+      background:var(--surface);
+      border:1px dashed var(--border);
+      border-radius:var(--radius-sm);
+      padding:10px 12px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .workspace{
+      display:grid;
+      grid-template-columns:minmax(280px,360px) minmax(0,1fr);
+      gap:18px;
+      align-items:start;
+    }
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+      animation:rise .6s ease both;
+    }
+    .panel:nth-of-type(2){animation-delay:.12s}
+    .panel-head{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:8px 12px;
+      align-items:center;
+      margin-bottom:16px;
+    }
+    .panel-title{
+      font-family:var(--font-display);
+      font-size:18px;
+      margin:0;
+    }
+    .panel-sub{
+      grid-column:1 / -1;
+      margin:0;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .badge{
+      background:var(--chip);
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:11px;
+      font-weight:600;
+      color:var(--text);
+    }
+    .panel-head .badge{
+      justify-self:end;
+      white-space:nowrap;
+    }
+    label{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+      font-weight:600;
+    }
+    .field > label{
+      min-height:32px;
+      display:flex;
+      align-items:flex-end;
+    }
     input[type="text"],input[type="date"],input[type="number"],select{
-      width:100%;padding:12px;border-radius:10px;background:var(--input-bg);color:var(--text);
-      border:1px solid var(--input-border);outline:none;transition:border .15s,box-shadow .15s
+      width:100%;
+      padding:12px 12px;
+      border-radius:var(--radius-sm);
+      background:var(--surface);
+      color:var(--text);
+      border:1px solid var(--border);
+      outline:none;
+      font-family:var(--font-body);
+      transition:border .15s,box-shadow .15s;
+      min-width:0;
     }
-    input::placeholder{color:var(--input-placeholder)}
+    input::placeholder{color:rgba(91,104,117,.7)}
     input:focus,select:focus{border-color:var(--accent);box-shadow:var(--ring)}
-    .controls{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+    .field-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .field{display:flex;flex-direction:column;gap:8px}
+    .template-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:var(--radius-sm);
+      background:var(--surface);
+      border:1px solid var(--border);
+    }
+    .template-label{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+      font-weight:600;
+      padding-right:4px;
+    }
+    .options-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:8px;
+      margin-top:12px;
+    }
     .check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-    button{background:var(--accent);color:#fff;border:none;padding:12px 16px;border-radius:10px;cursor:pointer;font-weight:700;
-      box-shadow:0 8px 16px rgba(37,99,235,.25);transition:transform .05s,background .15s}
-    button:hover{background:var(--accent-hover)}
+    .action-row{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+    .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    button{
+      background:var(--accent);
+      color:#fff;
+      border:none;
+      padding:11px 16px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      font-family:var(--font-display);
+      letter-spacing:.02em;
+      box-shadow:0 12px 18px rgba(21,122,110,.25);
+      transition:transform .06s,background .15s,box-shadow .15s;
+    }
+    button:hover{background:var(--accent-strong);box-shadow:0 12px 20px rgba(21,122,110,.32)}
     button:active{transform:translateY(1px)}
-    .results{margin-top:20px}
-    .meta{color:var(--muted);font-size:13px;margin-bottom:12px}
-    .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-
-    .user-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:grid;
-      grid-template-columns:56px 1fr;gap:12px;align-items:center;box-shadow:var(--shadow)}
-
-    /* avatar mailto */
-    .avatar-mail{display:block;border-radius:12px}
-    .avatar-mail:focus{outline:none;box-shadow:var(--ring)}
-    .avatar{width:56px;height:56px;border-radius:12px;object-fit:cover;border:1px solid var(--border);display:block}
-
-    .name-row{display:flex;align-items:center;gap:8px}
-    .username{color:#0b63f3;font-weight:700;text-decoration:none}
-    .username:hover{text-decoration:underline}
-    .chip{background:var(--chip);color:var(--chip-text);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:11px}
+    button.secondary-btn{
+      background:var(--surface);
+      color:var(--text);
+      border:1px solid var(--border);
+      box-shadow:none;
+      font-family:var(--font-body);
+      font-weight:600;
+    }
+    button.toggle{
+      background:transparent;
+      color:var(--text);
+      border:1px solid var(--border);
+      box-shadow:none;
+      font-family:var(--font-body);
+      font-weight:600;
+      padding:8px 14px;
+    }
+    .chip{
+      background:var(--chip);
+      color:var(--text);
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:4px 10px;
+      font-size:11px;
+      font-weight:600;
+    }
     .chip.copy{cursor:pointer;user-select:none}
     .chip.copy:focus{outline:none;box-shadow:var(--ring)}
+    .results{display:grid;gap:14px}
+    .results-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .meta{color:var(--muted);font-size:12px}
+    .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+    .user-card{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      display:grid;
+      grid-template-columns:64px 1fr;
+      gap:12px;
+      align-items:center;
+      box-shadow:0 12px 30px rgba(17,24,39,.06);
+      position:relative;
+      overflow:hidden;
+      animation:cardIn .35s ease both;
+    }
+    .user-card::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(120deg, rgba(21,122,110,.12), transparent 60%);
+      opacity:0;
+      transition:opacity .2s ease;
+      pointer-events:none;
+    }
+    .user-card:hover::after{opacity:1}
+    .avatar-mail{display:block;border-radius:14px}
+    .avatar-mail:focus{outline:none;box-shadow:var(--ring)}
+    .avatar{
+      width:64px;
+      height:64px;
+      border-radius:14px;
+      object-fit:cover;
+      border:1px solid var(--border);
+      display:block;
+      background:var(--surface);
+    }
+    .name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .username{color:var(--accent);font-weight:700;text-decoration:none}
+    .username:hover{text-decoration:underline}
     .dim{color:var(--muted);font-size:12px}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
     .nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:inline-block}
-    .pagination{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:10px;flex-wrap:wrap}
-    .pager-group{display:flex;align-items:center;gap:10px}
-    .pager-btn{background:#fff;border:1px solid var(--input-border);color:var(--text);box-shadow:var(--shadow)}
+    .pagination{
+      display:grid;
+      gap:8px;
+      justify-items:center;
+      margin-top:6px;
+    }
+    .pager{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .pager.is-loading{pointer-events:none;opacity:.6}
+    .pager-btn{
+      background:var(--surface);
+      border:1px solid var(--border);
+      color:var(--text);
+      box-shadow:none;
+      font-weight:600;
+      font-size:12px;
+      min-width:30px;
+      height:30px;
+      padding:0 8px;
+      border-radius:999px;
+      cursor:pointer;
+      font-family:var(--font-body);
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .pager-btn.active{
+      background:var(--accent);
+      border-color:var(--accent);
+      color:#fff;
+    }
     .pager-btn[disabled]{opacity:.5;cursor:not-allowed}
-    .count{color:var(--muted);font-size:13px}
-    .footer-note{margin-top:14px;color:var(--muted);font-size:12px}
-    /* Ensure no horizontal scroll */
-    body{overflow-x:hidden}
-    /* Stack gracefully on smaller screens */
-    @media (max-width:900px){.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media (max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr}}
-    
-    /* Help inputs shrink inside grid columns */
-    input[type="text"],input[type="date"],input[type="number"],select{min-width:0}
-
-    /* Toast */
-    .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:var(--text);
-      border:1px solid var(--border);padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);opacity:0;pointer-events:none;
-      transition:opacity .2s, transform .2s; font-weight:600}
+    .count{color:var(--muted);font-size:12px;text-align:center}
+    .footer-note{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:12px;
+      border-top:1px dashed var(--border);
+      padding-top:12px;
+      line-height:1.6;
+    }
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:28px;
+      transform:translateX(-50%);
+      background:var(--panel);
+      color:var(--text);
+      border:1px solid var(--border);
+      padding:10px 14px;
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .2s, transform .2s;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      z-index:4;
+    }
     .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
-    .toast .ok{color:var(--success);margin-right:6px}
+    .toast .ok{color:var(--success)}
     .error{color:var(--danger)}
-
-    /* Loading */
-    .loading{display:none;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-weight:600}
+    .loading{display:none;align-items:center;gap:8px;color:var(--muted);font-weight:600;font-size:12px}
     .loading.show{display:inline-flex}
     .spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
-
-    /* Secondary buttons */
-    .secondary-btn{background:#fff;color:var(--text);border:1px solid var(--input-border);box-shadow:var(--shadow)}
-
-    /* Toggle (for theme or other actions) */
-    .toggle{background:#fff;color:var(--text);border:1px solid var(--border)}
-
-    /* Dark theme */
+    @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes cardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .list .user-card:nth-child(1){animation-delay:.02s}
+    .list .user-card:nth-child(2){animation-delay:.04s}
+    .list .user-card:nth-child(3){animation-delay:.06s}
+    .list .user-card:nth-child(4){animation-delay:.08s}
+    .list .user-card:nth-child(5){animation-delay:.1s}
+    .list .user-card:nth-child(6){animation-delay:.12s}
+    .list .user-card:nth-child(7){animation-delay:.14s}
+    .list .user-card:nth-child(8){animation-delay:.16s}
+    @media (max-width:1100px){
+      .hero{grid-template-columns:1fr}
+      .workspace{grid-template-columns:1fr}
+    }
+    @media (max-width:720px){
+      .field-grid,.field-grid.three{grid-template-columns:1fr}
+      .hero-actions{width:100%}
+      .hero-actions button{flex:1}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation:none !important;transition:none !important}
+    }
     :root[data-theme="dark"]{
-      --bg:#0b1220; --card:#0f172a; --text:#e5e7eb; --muted:#94a3b8; --border:#1f2937;
-      --chip:#0b1220; --chip-text:#e5e7eb; --accent:#3b82f6; --accent-hover:#2563eb;
-      --input-bg:#0b1220; --input-border:#374151; --input-placeholder:#6b7280;
-      --shadow:0 6px 24px rgba(0,0,0,.35); --ring:0 0 0 3px rgba(59,130,246,.25);
+      --bg:#0f1417;
+      --panel:#151b20;
+      --surface:#11171c;
+      --text:#e6edf3;
+      --muted:#9aa6b2;
+      --border:#232d37;
+      --chip:#0f1417;
+      --accent:#2cb6a7;
+      --accent-strong:#1aa294;
+      --accent-2:#f2a33b;
+      --shadow:0 18px 40px rgba(0,0,0,.35);
+      --ring:0 0 0 3px rgba(44,182,167,.25);
     }
-    /* Alternative UI "Glass" style */
+    :root[data-theme="dark"] body{
+      background:
+        radial-gradient(800px 420px at 10% -10%, rgba(44,182,167,.22), transparent 60%),
+        radial-gradient(900px 520px at 110% 10%, rgba(242,163,59,.2), transparent 60%),
+        linear-gradient(180deg, #0f1417 0%, #0c1014 55%, #0b0f13 100%);
+    }
+    :root[data-theme="dark"] body::before{
+      background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0, rgba(255,255,255,.05) 1px, transparent 1px, transparent 10px);
+      opacity:.2;
+    }
     :root[data-ui="glass"]{
-      --bg:#0a0f1e;
-      --card:rgba(17,24,39,.55);
-      --text:#e8edf6;
-      --muted:#a5b1c5;
-      --border:#1f2a40;
-      --chip:rgba(10,15,30,.55);
-      --chip-text:#e8edf6;
-      --accent:#8b5cf6; /* violet */
-      --accent-hover:#7c3aed;
-      --input-bg:rgba(10,15,30,.45);
-      --input-border:#22304a;
-      --input-placeholder:#95a0b4;
-      --shadow:0 10px 30px rgba(0,0,0,.4);
-      --ring:0 0 0 3px rgba(139,92,246,.25);
+      --panel:rgba(255,255,255,.78);
+      --surface:rgba(255,255,255,.6);
+      --border:rgba(17,24,39,.12);
+      --shadow:0 20px 50px rgba(16,24,40,.12);
     }
-    :root[data-ui="glass"] body{
-      background: radial-gradient(900px 500px at 10% -20%, #172036 0%, #0a0f1e 55%),
-                  radial-gradient(700px 400px at 110% 20%, rgba(124,58,237,.25), transparent 60%),
-                  radial-gradient(600px 500px at -10% 120%, rgba(56,189,248,.15), transparent 60%);
-      color: var(--text);
+    :root[data-ui="glass"] .panel,
+    :root[data-ui="glass"] .hero-card{
+      backdrop-filter:blur(12px) saturate(120%);
     }
-    :root[data-ui="glass"] .card{
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,.06);
-      backdrop-filter: blur(10px) saturate(120%);
+    :root[data-theme="dark"][data-ui="glass"]{
+      --panel:rgba(18,24,30,.75);
+      --surface:rgba(12,18,22,.6);
+      --border:rgba(255,255,255,.08);
+      --shadow:0 18px 40px rgba(0,0,0,.4);
     }
-    :root[data-ui="glass"] .badge{background:rgba(255,255,255,.08); color:var(--text)}
-    :root[data-ui="glass"] .secondary-btn{background:rgba(255,255,255,.08); color:var(--text); border:1px solid rgba(255,255,255,.12)}
-    :root[data-ui="glass"] input[type="text"],
-    :root[data-ui="glass"] input[type="date"],
-    :root[data-ui="glass"] input[type="number"],
-    :root[data-ui="glass"] select{
-      background: var(--input-bg);
-      border-color: var(--input-border);
-      color: var(--text);
-    }
-    :root[data-ui="glass"] button{
-      background-image: linear-gradient(135deg, var(--accent), #22d3ee);
-      border: 1px solid rgba(255,255,255,.15);
-      color: #0b1220;
-      text-shadow: 0 1px 0 rgba(255,255,255,.25);
-    }
-    :root[data-ui="glass"] button.secondary-btn{
-      background-image: none;
-      background: rgba(255,255,255,.08);
-      color: var(--text);
-    }
-    :root[data-ui="glass"] .user-card{background: var(--card); border-color: rgba(255,255,255,.08)}
-    :root[data-ui="glass"] .avatar{border-color: rgba(255,255,255,.12)}
-    
-    .ui-style-label{font-size:12px;color:var(--muted)}
-    .ui-select{padding:8px 10px;border-radius:10px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text)}
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <div class="title">🌐 GitHub User Search</div>
-      <div class="badge">Keyword · Country · Created Dates · Email Filter · Avatars · Pagination</div>
-    </div>
-
-    <div class="card">
-      <form id="searchForm">
-        <div class="grid-2">
-          <div>
-            <label>Keyword</label>
-            <input type="text" id="keyword" placeholder='e.g., "golang", "react", "machine learning"'>
-          </div>
-          <div>
-            <label>Country / Location</label>
-            <input type="text" id="country" placeholder="e.g., Poland, Germany, San Francisco">
-          </div>
+    <header class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">Founder outreach toolkit</div>
+        <div class="hero-title">GitHub User Search</div>
+        <div class="hero-sub">Find builders by keyword, location, and account age. Filter for public emails and draft outreach fast.</div>
+        <div class="hero-actions">
+          <button id="toggleTheme" type="button" class="chip toggle">Dark</button>
+          <button id="toggleStyle" type="button" class="chip toggle">Glass</button>
         </div>
-
-        <div class="grid-3" style="margin-top:10px;">
-          <div>
-            <label>Created From</label>
-            <input type="date" id="createdFrom">
-          </div>
-          <div>
-            <label>Created To</label>
-            <input type="date" id="createdTo">
-          </div>
-          <div>
-            <label>Per Page (max 100)</label>
-            <input type="number" id="perPage" min="1" max="100" value="20">
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:10px;">
-          <div>
-            <label>Your name (used in email)</label>
-            <input type="text" id="senderName" placeholder="e.g., Alice Chen">
-          </div>
-          <div>
-            <label>Compose with</label>
-            <select id="composeProvider">
-              <option value="mailto">Default mail app</option>
-              <option value="gmail">Gmail (web)</option>
-              <option value="outlook">Outlook.com</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Email template selection -->
-        <div class="controls" style="margin-top:8px;">
-          <span class="check" style="padding-right:6px;">Email template:</span>
-          <label class="check"><input type="radio" name="emailTpl" id="tpl-opportunity" value="opportunity" checked> Opportunity to Collaborate</label>
-          <label class="check"><input type="radio" name="emailTpl" id="tpl-recruiter" value="recruiter"> Recruiter (Senior Developer)</label>
-        </div>
-
-        <div class="controls">
-          <label class="check"><input type="checkbox" id="emailOnly" checked> Only users with an email</label>
-          <label class="check"><input type="checkbox" id="scrapeWebsite"> Try to parse email from website (slower)</label>
-          <label class="check"><input type="checkbox" id="scrapeReadme"> Try to parse email from profile README</label>
-          <button id="searchBtn" type="submit">Search</button>
-          <button id="resetBtn" type="button" class="secondary-btn">Reset</button>
-          <button id="toggleTheme" type="button" class="toggle chip">Dark</button>
-          <button id="toggleStyle" type="button" class="toggle chip">Classic</button>
-          <span id="loading" class="loading" aria-live="polite"><span class="spinner"></span> Searching…</span>
-        </div>
-      </form>
-    </div>
-
-    <div class="results" id="results" style="display:none;">
-      <div class="meta" id="meta"></div>
-      <div class="controls" id="resultActions" style="display:none;">
-        <button class="secondary-btn" id="copyEmailsBtn" type="button" title="Copy all emails on this page">Copy Emails</button>
-        <button class="secondary-btn" id="exportCsvBtn" type="button" title="Download CSV for this page">Export CSV</button>
       </div>
-      <div class="list" id="list"></div>
-
-      <div class="pagination">
-        <div class="pager-group">
-          <button class="pager-btn" id="prevBtn">◀ Prev</button>
-          <button class="pager-btn" id="nextBtn">Next ▶</button>
+      <div class="hero-card">
+        <div class="stat">
+          <div class="stat-label">Signal mix</div>
+          <div class="stat-value">Keyword, location, and created date</div>
         </div>
-        <div class="count" id="countInfo"></div>
+        <div class="stat">
+          <div class="stat-label">Enrichment</div>
+          <div class="stat-value">Public profile email and metadata</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Outreach</div>
+          <div class="stat-value">Email templates with one-click compose</div>
+        </div>
+        <div class="hero-callout">Tip: Add a GitHub token in <code>.env</code> to raise rate limits.</div>
       </div>
+    </header>
 
-      <div class="footer-note">
-        Tip: Add a GitHub token in <code>.env</code> to raise rate limits (5,000 req/hr).
-        Only public profile emails are shown; optional website parsing may surface an email from the user’s homepage.
-      </div>
-    </div>
+    <main class="workspace">
+      <section class="panel form-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Search filters</h2>
+          <div class="badge">Targeted list builder</div>
+          <p class="panel-sub">Provide at least one filter to run a search.</p>
+        </div>
+
+        <form id="searchForm">
+          <div class="field-grid">
+            <div class="field">
+              <label for="keyword">Keyword</label>
+              <input type="text" id="keyword" placeholder='e.g., "golang", "react", "machine learning"'>
+            </div>
+            <div class="field">
+              <label for="country">Country / Location</label>
+              <input type="text" id="country" placeholder="e.g., Poland, Germany, San Francisco">
+            </div>
+          </div>
+
+          <div class="field-grid three">
+            <div class="field">
+              <label for="createdFrom">Created from</label>
+              <input type="date" id="createdFrom">
+            </div>
+            <div class="field">
+              <label for="createdTo">Created to</label>
+              <input type="date" id="createdTo">
+            </div>
+            <div class="field">
+              <label for="perPage">Per page (max 100)</label>
+              <input type="number" id="perPage" min="1" max="100" value="20">
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="senderName">Your name (used in email)</label>
+              <input type="text" id="senderName" placeholder="e.g., Alice Chen">
+            </div>
+            <div class="field">
+              <label for="composeProvider">Compose with</label>
+              <select id="composeProvider">
+                <option value="mailto">Default mail app</option>
+                <option value="gmail">Gmail (web)</option>
+                <option value="outlook">Outlook.com</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="template-row">
+            <span class="template-label">Email template</span>
+            <label class="check"><input type="radio" name="emailTpl" id="tpl-opportunity" value="opportunity" checked> Opportunity to Collaborate</label>
+            <label class="check"><input type="radio" name="emailTpl" id="tpl-recruiter" value="recruiter"> Recruiter (Senior Developer)</label>
+            <label class="check"><input type="radio" name="emailTpl" id="tpl-collaboration" value="collaboration"> Collaboration Support (Europe)</label>
+          </div>
+
+          <div class="options-grid">
+            <label class="check"><input type="checkbox" id="emailOnly" checked> Only users with an email</label>
+            <label class="check"><input type="checkbox" id="scrapeWebsite"> Try to parse email from website (slower)</label>
+            <label class="check"><input type="checkbox" id="scrapeReadme"> Try to parse email from profile README</label>
+          </div>
+
+          <div class="action-row">
+            <button id="searchBtn" type="submit">Search</button>
+            <button id="resetBtn" type="button" class="secondary-btn">Reset</button>
+            <span id="loading" class="loading" aria-live="polite"><span class="spinner"></span> Searching...</span>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel results-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Results</h2>
+          <div class="badge">Email-ready list</div>
+          <p class="panel-sub">Matches appear here with contact info.</p>
+        </div>
+
+        <div class="results" id="results" style="display:none;">
+          <div class="results-top">
+            <div class="meta" id="meta"></div>
+            <div class="controls" id="resultActions" style="display:none;">
+              <button class="secondary-btn" id="copyEmailsBtn" type="button" title="Copy all emails on this page">Copy Emails</button>
+              <button class="secondary-btn" id="exportCsvBtn" type="button" title="Download CSV for this page">Export CSV</button>
+            </div>
+          </div>
+          <div class="list" id="list"></div>
+
+          <div class="pagination">
+            <div class="pager" id="pager" aria-label="Pagination"></div>
+            <div class="count" id="countInfo"></div>
+          </div>
+
+          <div class="footer-note">
+            Tip: Add a GitHub token in <code>.env</code> to raise rate limits (5,000 req/hr).
+            Only public profile emails are shown; optional website parsing may surface an email from the user's homepage.
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <!-- Copy/feedback toast -->
-  <div id="toast" class="toast"><span class="ok">✔</span><span id="toastText">Copied</span></div>
+  <div id="toast" class="toast"><span class="ok">OK</span><span id="toastText">Copied</span></div>
 
   <script>
     // ---------- constants (your job link) ----------
     const JOB_LINK = "https://docs.google.com/document/d/1l886kGgvB_a9AYCFepSxbcOXTE86jgOx7NJkPAcVj0I/edit?tab=t.pdncpgx81jy0#heading=h.4orukig2d4zl";
     const SUBJECT_RECRUITER = "Senior Developer Opportunity (Laravel + React)";
     const SUBJECT_OPPORTUNITY = "Opportunity to Collaborate";
+    const SUBJECT_COLLABORATION = "Collaboration Request";
 
     // ---------- DOM ----------
     const form = document.getElementById("searchForm");
     const results = document.getElementById("results");
     const meta = document.getElementById("meta");
     const list = document.getElementById("list");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
+    const pagerEl = document.getElementById("pager");
     const countInfo = document.getElementById("countInfo");
     const toast = document.getElementById("toast");
     const toastText = document.getElementById("toastText");
-    const toastIcon = toast.querySelector('.ok');
-    if (toastIcon) toastIcon.textContent = '✓';
+    const toastIcon = toast.querySelector(".ok");
+    if (toastIcon) toastIcon.textContent = "OK";
     const composeProviderEl = document.getElementById("composeProvider");
     const uiStyleEl = document.getElementById("uiStyle");
     const toggleStyleBtn = document.getElementById("toggleStyle");
@@ -285,25 +608,26 @@
 
     let lastPayload = null;
     let lastUsers = [];
+    let lastEstimatedPages = 1;
 
     // Apply alternative UI by default and allow switching
     function applyUiStyle(style){
       document.documentElement.dataset.ui = style;
-      if (toggleStyleBtn) toggleStyleBtn.textContent = style === 'glass' ? 'Classic' : 'Glass';
+      if (toggleStyleBtn) toggleStyleBtn.textContent = style === "glass" ? "Paper" : "Glass";
     }
     (function initUiStyle(){
-      const saved = localStorage.getItem('uiStyle') || 'glass';
+      const saved = localStorage.getItem("uiStyle") || "classic";
       applyUiStyle(saved);
       if (uiStyleEl) uiStyleEl.value = saved;
-      if (uiStyleEl) uiStyleEl.addEventListener('change', ()=>{
-        const val = uiStyleEl.value || 'classic';
-        localStorage.setItem('uiStyle', val);
+      if (uiStyleEl) uiStyleEl.addEventListener("change", ()=>{
+        const val = uiStyleEl.value || "classic";
+        localStorage.setItem("uiStyle", val);
         applyUiStyle(val);
       });
-      if (toggleStyleBtn) toggleStyleBtn.addEventListener('click', ()=>{
-        const current = document.documentElement.dataset.ui || 'classic';
-        const next = current === 'glass' ? 'classic' : 'glass';
-        localStorage.setItem('uiStyle', next);
+      if (toggleStyleBtn) toggleStyleBtn.addEventListener("click", ()=>{
+        const current = document.documentElement.dataset.ui || "classic";
+        const next = current === "glass" ? "classic" : "glass";
+        localStorage.setItem("uiStyle", next);
         applyUiStyle(next);
       });
     })();
@@ -333,7 +657,52 @@
     }
 
     function queryToText(q){
-      return `keyword="${q.keyword || ""}", country="${q.country || ""}", created ${q.createdFrom || "…"} .. ${q.createdTo || "…"}, perPage=${q.perPage}, page=${q.page}, emailOnly=${q.emailOnly ? "Yes" : "No"}, scrapeWebsite=${q.scrapeWebsite ? "Yes" : "No"}`;
+      return `keyword="${q.keyword || ""}", location="${q.country || ""}", created ${q.createdFrom || "n/a"} .. ${q.createdTo || "n/a"}, perPage=${q.perPage}, page=${q.page}, emailOnly=${q.emailOnly ? "yes" : "no"}, scrapeWebsite=${q.scrapeWebsite ? "yes" : "no"}, scrapeReadme=${q.scrapeReadme ? "yes" : "no"}`;
+    }
+
+    function buildPageRange(current, total){
+      const windowSize = 6;
+      const safeTotal = Math.max(1, total || 1);
+      let start = Math.max(1, current - Math.floor(windowSize / 2));
+      let end = start + windowSize - 1;
+      if (end > safeTotal) {
+        end = safeTotal;
+        start = Math.max(1, end - windowSize + 1);
+      }
+      const pages = [];
+      for (let p = start; p <= end; p += 1) pages.push(p);
+      return pages;
+    }
+
+    function renderPager(current, total){
+      if (!pagerEl) return;
+      const safeTotal = Math.max(1, total || 1);
+      const safeCurrent = Math.min(Math.max(1, current || 1), safeTotal);
+      const pages = buildPageRange(safeCurrent, safeTotal);
+      pagerEl.innerHTML = "";
+
+      const addBtn = (label, page, opts = {}) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pager-btn" + (opts.active ? " active" : "");
+        btn.textContent = label;
+        btn.disabled = !!opts.disabled;
+        btn.dataset.page = String(page);
+        if (opts.ariaLabel) btn.setAttribute("aria-label", opts.ariaLabel);
+        if (opts.active) btn.setAttribute("aria-current", "page");
+        pagerEl.appendChild(btn);
+      };
+
+      addBtn("<<", 1, { disabled: safeCurrent <= 1, ariaLabel: "First page" });
+      addBtn("<", safeCurrent - 1, { disabled: safeCurrent <= 1, ariaLabel: "Previous page" });
+      pages.forEach((p) => addBtn(String(p), p, { active: p === safeCurrent, ariaLabel: `Page ${p}` }));
+      addBtn(">", safeCurrent + 1, { disabled: safeCurrent >= safeTotal, ariaLabel: "Next page" });
+      addBtn(">>", safeTotal, { disabled: safeCurrent >= safeTotal, ariaLabel: "Last page" });
+    }
+
+    function setPagerLoading(isLoading){
+      if (!pagerEl) return;
+      pagerEl.classList.toggle("is-loading", !!isLoading);
     }
 
     // Compose URLs (fallbacks if mailto is blocked)
@@ -343,7 +712,6 @@
     function outlookHref(email, subject, body) {
       return `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(email)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
-
     // New email body (recruiter template)
     function buildEmailBodyV2(receiverName, senderName){
       const r = receiverName || "there";
@@ -384,24 +752,23 @@
       return [
         `Hi ${r},`,
         "",
-        `I hope you're having a fantastic day! My name is ${s}, and I’m reaching out because your GitHub profile truly stood out to me. Your passion and expertise shine through your projects, and I believe you’d thrive in an environment that values creativity and innovation.`,
+        `I hope you're having a fantastic day! My name is ${s}, and I'm reaching out because your GitHub profile truly stood out to me. Your passion and expertise shine through your projects, and I believe you'd thrive in an environment that values creativity and innovation.`,
         "",
         "We're assembling a dynamic team of talented engineers who love solving real-world problems and pushing boundaries. I think your skills and perspective would make a huge impact here!",
         "",
         `Check out the opportunity: ${JOB_LINK}`,
         "",
-        "If this sparks your interest, I’d love to chat and learn more about your journey, as well as share what makes our team special.",
+        "If this sparks your interest, I'd love to chat and learn more about your journey, as well as share what makes our team special.",
         "",
-        "Let’s connect soon!",
+        "Let's connect soon!",
         "",
         "Best wishes,",
         `${s}`
       ].join("\n");
     }
-
     function getSelectedTemplate(){
-      const opp = document.getElementById('tpl-opportunity');
-      return opp && opp.checked ? 'opportunity' : 'recruiter';
+      const selected = document.querySelector('input[name="emailTpl"]:checked');
+      return selected ? selected.value : "opportunity";
     }
 
     function buildOpportunityEmailBody(receiverName, senderName){
@@ -425,13 +792,33 @@
       ].join("\n");
     }
 
+    function buildCollaborationEmailBody(receiverName, senderName){
+      const r = receiverName || "there";
+      const s = senderName || "";
+      return [
+        `Hi ${r},`,
+        "",
+        "I'd like to collaborate with you. I'm currently running a business and we're looking for support from people based in Europe. This includes tasks like securely keeping a laptop and managing several business-related accounts.",
+        "",
+        "Let me know if you're interested, and we can discuss details.",
+        "",
+        "Thanks.",
+        `${s}`
+      ].join("\n");
+    }
+
     function buildComposeLink(provider, email, receiverName, username, senderName) {
       const nameForReceiver = receiverName || username || "there";
       const tpl = getSelectedTemplate();
-      const subject = tpl === 'opportunity' ? SUBJECT_OPPORTUNITY : SUBJECT_RECRUITER;
-      const body = tpl === 'opportunity'
-        ? buildOpportunityEmailBody(nameForReceiver, senderName)
-        : buildEmailBodyV2(nameForReceiver, senderName);
+      let subject = SUBJECT_OPPORTUNITY;
+      let body = buildOpportunityEmailBody(nameForReceiver, senderName);
+      if (tpl === "recruiter") {
+        subject = SUBJECT_RECRUITER;
+        body = buildEmailBodyV2(nameForReceiver, senderName);
+      } else if (tpl === "collaboration") {
+        subject = SUBJECT_COLLABORATION;
+        body = buildCollaborationEmailBody(nameForReceiver, senderName);
+      }
 
       if (provider === "gmail")   return gmailHref(email, subject, body);
       if (provider === "outlook") return outlookHref(email, subject, body);
@@ -450,7 +837,7 @@
 
         // Avatar: compose link if email exists; otherwise plain span
         const avatar = u.email
-          ? `<a class="avatar-mail" href="${buildComposeLink(provider, u.email, u.name, u.username, senderName)}" target="${provider==='mailto' ? '_self' : '_blank'}" rel="noopener" title="Email ${u.name || u.username}">
+          ? `<a class="avatar-mail" href="${buildComposeLink(provider, u.email, u.name, u.username, senderName)}" target="${provider==="mailto" ? "_self" : "_blank"}" rel="noopener" title="Email ${u.name || u.username}">
                <img class="avatar" src="${u.avatarUrl || ""}" alt="${u.username}">
              </a>`
           : `<span class="avatar-mail" title="No email for this user">
@@ -461,7 +848,7 @@
           ${avatar}
           <div>
             <div class="name-row">
-              <a class="username" href="${u.profile}" target="_blank">@${u.username}</a>
+              <a class="username" href="${u.profile}" target="_blank" rel="noopener">@${u.username}</a>
               ${u.name ? `<span class="chip copy" role="button" tabindex="0" data-copy="${u.name}" title="Click to copy name">${u.name}</span>` : ""}
             </div>
             <div class="row">
@@ -472,14 +859,13 @@
               ${u.company ? `<span class="chip">${u.company}</span>` : ""}
               ${u.createdAt ? `<span class="chip">${new Date(u.createdAt).toISOString().slice(0,10)}</span>` : ""}
             </div>
-            ${u.blog ? `<div class="dim nowrap" title="${u.blog}">🔗 <a class="username" href="${u.blog}" target="_blank">${u.blog}</a></div>` : ""}
+            ${u.blog ? `<div class="dim nowrap" title="${u.blog}">Site: <a class="username" href="${u.blog}" target="_blank" rel="noopener">${u.blog}</a></div>` : ""}
           </div>
         `;
 
         list.appendChild(card);
       });
     }
-
     // Copy chips (click + keyboard)
     list.addEventListener("click",(e)=>{
       const el = e.target.closest(".copy[data-copy]");
@@ -520,16 +906,14 @@
       renderUsers(data.users || []);
       resultActions.style.display = (data.users && data.users.length) ? "flex" : "none";
       const estimatedPages = Math.ceil(Math.min(data.totalCountRaw || 0, 1000) / (data.query.perPage || 20));
+      lastEstimatedPages = Math.max(1, estimatedPages);
 
       meta.textContent = queryToText(data.query);
-      countInfo.textContent = 'GitHub total (raw): ' + (data.totalCountRaw || 0) + ' | Page ' + (data.query.page) + ' of ~' + estimatedPages + ' | This page after filter: ' + data.totalCountAfterFilter;
-      countInfo.textContent = `GitHub total (raw): ${data.totalCountRaw || 0} · Page ${data.query.page} of ~${estimatedPages} · This page after filter: ${data.totalCountAfterFilter}`;
+      countInfo.textContent = `GitHub total (raw): ${data.totalCountRaw || 0} | Page ${data.query.page} of ~${estimatedPages} | This page after filter: ${data.totalCountAfterFilter}`;
+      renderPager(data.query.page, lastEstimatedPages);
 
       // Keep query for paging
       lastPayload = data.query;
-
-      prevBtn.disabled = (data.query.page <= 1);
-      nextBtn.disabled = (data.users || []).length === 0 || data.query.page >= estimatedPages;
 
       results.style.display = "block";
     }
@@ -537,17 +921,16 @@
     // Simple loading wrapper for async actions
     async function withLoading(fn){
       try{
-        loadingEl && loadingEl.classList.add('show');
+        loadingEl && loadingEl.classList.add("show");
         if (searchBtn) searchBtn.disabled = true;
-        if (prevBtn) prevBtn.disabled = true;
-        if (nextBtn) nextBtn.disabled = true;
+        setPagerLoading(true);
         await fn();
       } finally {
-        loadingEl && loadingEl.classList.remove('show');
+        loadingEl && loadingEl.classList.remove("show");
         if (searchBtn) searchBtn.disabled = false;
+        setPagerLoading(false);
       }
     }
-
     form.addEventListener("submit", async (e)=>{
       e.preventDefault();
       const payload = {
@@ -564,15 +947,16 @@
       await withLoading(()=>runSearch(payload));
     });
 
-    prevBtn.addEventListener("click", async ()=>{
-      if(!lastPayload) return;
-      await withLoading(()=>runSearch({ ...lastPayload, page: Math.max(1, (lastPayload.page || 1) - 1) }));
-    });
-
-    nextBtn.addEventListener("click", async ()=>{
-      if(!lastPayload) return;
-      await withLoading(()=>runSearch({ ...lastPayload, page: (lastPayload.page || 1) + 1 }));
-    });
+    if (pagerEl) {
+      pagerEl.addEventListener("click", (e)=>{
+        const btn = e.target.closest("button[data-page]");
+        if (!btn || btn.disabled) return;
+        if (!lastPayload) return;
+        const page = parseInt(btn.dataset.page, 10);
+        if (!Number.isFinite(page) || page === lastPayload.page) return;
+        withLoading(()=>runSearch({ ...lastPayload, page }));
+      });
+    }
 
     // Rebuild avatar compose links when provider or sender name changes
     composeProviderEl.addEventListener("change", ()=>{
@@ -593,6 +977,8 @@
       resultActions.style.display = "none";
       lastPayload = null;
       lastUsers = [];
+      lastEstimatedPages = 1;
+      if (pagerEl) pagerEl.innerHTML = "";
     });
 
     // Copy all emails from current page
@@ -634,7 +1020,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const ts = new Date().toISOString().replace(/[:.]/g,'-');
+      const ts = new Date().toISOString().replace(/[:.]/g,"-");
       a.download = `github-users-${ts}.csv`;
       document.body.appendChild(a);
       a.click();
@@ -646,14 +1032,14 @@
 
     // Theme toggle with persistence
     function applyTheme(theme){
-      document.documentElement.setAttribute('data-theme', theme);
-      toggleThemeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      document.documentElement.setAttribute("data-theme", theme);
+      toggleThemeBtn.textContent = theme === "dark" ? "Light" : "Dark";
     }
-    const savedTheme = localStorage.getItem('theme') || 'light';
+    const savedTheme = localStorage.getItem("theme") || "light";
     applyTheme(savedTheme);
-    toggleThemeBtn.addEventListener('click', ()=>{
-      const next = (localStorage.getItem('theme') || 'light') === 'light' ? 'dark' : 'light';
-      localStorage.setItem('theme', next);
+    toggleThemeBtn.addEventListener("click", ()=>{
+      const next = (localStorage.getItem("theme") || "light") === "light" ? "dark" : "light";
+      localStorage.setItem("theme", next);
       applyTheme(next);
     });
   </script>
