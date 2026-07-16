@@ -4,29 +4,27 @@
   <meta charset="UTF-8" />
   <title>GitHub User Search</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#f6f1e9;
+      --bg:#f5f7fb;
       --panel:#ffffff;
-      --surface:#fff7ec;
-      --text:#1b1f24;
-      --muted:#5b6875;
-      --border:#eadfce;
-      --chip:#f2e9db;
-      --accent:#157a6e;
-      --accent-strong:#0f6a59;
-      --accent-2:#f2a33b;
-      --shadow:0 18px 40px rgba(20,26,32,.08);
-      --ring:0 0 0 3px rgba(21,122,110,.22);
-      --success:#16804b;
-      --danger:#d14848;
-      --radius:18px;
-      --radius-sm:12px;
-      --font-display:"Space Grotesk","IBM Plex Sans",sans-serif;
-      --font-body:"IBM Plex Sans","Space Grotesk",sans-serif;
+      --surface:#f8fafc;
+      --surface-strong:#eef3f8;
+      --text:#17202a;
+      --muted:#647284;
+      --border:#d9e2ec;
+      --chip:#edf4f8;
+      --accent:#2459d6;
+      --accent-strong:#1d46ad;
+      --accent-2:#0f8f7a;
+      --shadow:0 12px 28px rgba(22,32,44,.07);
+      --ring:0 0 0 3px rgba(36,89,214,.18);
+      --success:#11845b;
+      --danger:#c43b3b;
+      --radius:8px;
+      --radius-sm:6px;
+      --font-display:"Segoe UI",Arial,sans-serif;
+      --font-body:"Segoe UI",Arial,sans-serif;
     }
     *{box-sizing:border-box}
     html,body{height:100%}
@@ -35,9 +33,8 @@
       color:var(--text);
       font-family:var(--font-body);
       background:
-        radial-gradient(900px 500px at 10% -10%, rgba(242,163,59,.25), transparent 60%),
-        radial-gradient(900px 520px at 110% 10%, rgba(21,122,110,.22), transparent 60%),
-        linear-gradient(180deg, #f6f1e9 0%, #f7f3ed 45%, #f1ece4 100%);
+        linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,0) 220px),
+        linear-gradient(180deg, var(--bg) 0%, #edf2f7 100%);
       position:relative;
       overflow-x:hidden;
     }
@@ -45,8 +42,11 @@
       content:"";
       position:fixed;
       inset:0;
-      background-image:repeating-linear-gradient(135deg, rgba(17,24,39,.05) 0, rgba(17,24,39,.05) 1px, transparent 1px, transparent 10px);
-      opacity:.35;
+      background-image:
+        linear-gradient(rgba(22,32,44,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22,32,44,.045) 1px, transparent 1px);
+      background-size:40px 40px;
+      opacity:.6;
       pointer-events:none;
       z-index:-1;
     }
@@ -59,66 +59,132 @@
       padding:2px 6px;
       font-size:12px;
     }
-    .container{max-width:1200px;margin:0 auto;padding:32px 20px 72px;position:relative}
+    .container{max-width:1240px;margin:0 auto;padding:28px 20px 64px;position:relative}
     .hero{
       display:grid;
-      grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
-      gap:24px;
-      align-items:stretch;
-      margin-bottom:24px;
-      animation:rise .6s ease both;
+      grid-template-columns:minmax(0,1fr) minmax(320px,420px);
+      gap:20px;
+      align-items:end;
+      margin-bottom:20px;
+      padding-bottom:18px;
+      border-bottom:1px solid var(--border);
     }
     .eyebrow{
       text-transform:uppercase;
-      letter-spacing:.14em;
+      letter-spacing:0;
       font-size:11px;
       font-weight:600;
       color:var(--muted);
     }
     .hero-title{
       font-family:var(--font-display);
-      font-size:clamp(30px,3.2vw,44px);
+      font-size:40px;
+      line-height:1.08;
       margin:8px 0 10px;
-      letter-spacing:-.02em;
+      letter-spacing:0;
     }
     .hero-sub{
       font-size:15px;
       color:var(--muted);
       max-width:48ch;
-      line-height:1.6;
+      line-height:1.55;
     }
     .hero-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
     .hero-card{
       background:var(--panel);
       border:1px solid var(--border);
       border-radius:var(--radius);
-      padding:16px;
+      padding:14px;
       box-shadow:var(--shadow);
       display:grid;
-      gap:12px;
-      animation:rise .6s ease both .08s;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
     }
-    .stat{display:grid;gap:4px}
+    .stat{display:grid;gap:5px;padding:2px 4px}
     .stat-label{
       font-size:11px;
       text-transform:uppercase;
-      letter-spacing:.14em;
+      letter-spacing:0;
       color:var(--muted);
       font-weight:600;
     }
-    .stat-value{font-weight:600}
+    .stat-value{font-weight:600;font-size:13px;line-height:1.35}
     .hero-callout{
+      grid-column:1 / -1;
       background:var(--surface);
-      border:1px dashed var(--border);
+      border:1px solid var(--border);
       border-radius:var(--radius-sm);
       padding:10px 12px;
       font-size:12px;
       color:var(--muted);
     }
+    .rate-limit{
+      grid-column:1 / -1;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius-sm);
+      padding:12px;
+      display:grid;
+      gap:10px;
+    }
+    .rate-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .rate-title{
+      display:grid;
+      gap:3px;
+      min-width:0;
+    }
+    .rate-title strong{
+      font-size:12px;
+      text-transform:uppercase;
+      color:var(--muted);
+    }
+    .rate-title span{font-size:12px;color:var(--text);font-weight:600}
+    .rate-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:8px;
+    }
+    .rate-cell{
+      border:1px solid var(--border);
+      border-radius:var(--radius-sm);
+      padding:8px;
+      background:var(--panel);
+      min-width:0;
+    }
+    .rate-label{
+      display:block;
+      font-size:11px;
+      color:var(--muted);
+      font-weight:600;
+      text-transform:uppercase;
+      margin-bottom:3px;
+    }
+    .rate-value{
+      display:block;
+      font-size:13px;
+      color:var(--text);
+      font-weight:600;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .rate-reset{white-space:normal}
+    button.rate-refresh{
+      padding:7px 10px;
+      box-shadow:none;
+      font-size:12px;
+      font-family:var(--font-body);
+      font-weight:600;
+    }
     .workspace{
       display:grid;
-      grid-template-columns:minmax(280px,360px) minmax(0,1fr);
-      gap:18px;
+      grid-template-columns:minmax(300px,380px) minmax(0,1fr);
+      gap:16px;
       align-items:start;
     }
     .panel{
@@ -129,9 +195,16 @@
       box-shadow:var(--shadow);
       position:relative;
       overflow:hidden;
-      animation:rise .6s ease both;
     }
-    .panel:nth-of-type(2){animation-delay:.12s}
+    @media (min-width:1101px){
+      .form-panel{
+        position:sticky;
+        top:16px;
+        max-height:calc(100vh - 32px);
+        overflow:auto;
+        overscroll-behavior:contain;
+      }
+    }
     .panel-head{
       display:grid;
       grid-template-columns:minmax(0,1fr) auto;
@@ -142,6 +215,7 @@
     .panel-title{
       font-family:var(--font-display);
       font-size:18px;
+      line-height:1.25;
       margin:0;
     }
     .panel-sub{
@@ -166,7 +240,7 @@
     label{
       font-size:12px;
       text-transform:uppercase;
-      letter-spacing:.08em;
+      letter-spacing:0;
       color:var(--muted);
       font-weight:600;
     }
@@ -187,6 +261,7 @@
       transition:border .15s,box-shadow .15s;
       min-width:0;
     }
+    input[type="checkbox"],input[type="radio"]{accent-color:var(--accent)}
     input::placeholder{color:rgba(91,104,117,.7)}
     input:focus,select:focus{border-color:var(--accent);box-shadow:var(--ring)}
     .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
@@ -206,7 +281,7 @@
     .template-label{
       font-size:12px;
       text-transform:uppercase;
-      letter-spacing:.08em;
+      letter-spacing:0;
       color:var(--muted);
       font-weight:600;
       padding-right:4px;
@@ -225,15 +300,15 @@
       color:#fff;
       border:none;
       padding:11px 16px;
-      border-radius:12px;
+      border-radius:var(--radius-sm);
       cursor:pointer;
       font-weight:700;
       font-family:var(--font-display);
-      letter-spacing:.02em;
-      box-shadow:0 12px 18px rgba(21,122,110,.25);
+      letter-spacing:0;
+      box-shadow:0 10px 18px rgba(36,89,214,.2);
       transition:transform .06s,background .15s,box-shadow .15s;
     }
-    button:hover{background:var(--accent-strong);box-shadow:0 12px 20px rgba(21,122,110,.32)}
+    button:hover{background:var(--accent-strong);box-shadow:0 10px 20px rgba(36,89,214,.26)}
     button:active{transform:translateY(1px)}
     button.secondary-btn{
       background:var(--surface);
@@ -263,20 +338,37 @@
     }
     .chip.copy{cursor:pointer;user-select:none}
     .chip.copy:focus{outline:none;box-shadow:var(--ring)}
+    .chip.sent{
+      background:rgba(17,132,91,.1);
+      border-color:rgba(17,132,91,.28);
+      color:var(--success);
+      font-weight:800;
+    }
+    .chip.category{
+      background:rgba(36,89,214,.08);
+      border-color:rgba(36,89,214,.22);
+      color:var(--accent);
+    }
+    .chip.source{
+      background:rgba(15,143,122,.08);
+      border-color:rgba(15,143,122,.22);
+      color:var(--accent-2);
+    }
     .results{display:grid;gap:14px}
     .results-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
     .meta{color:var(--muted);font-size:12px}
-    .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+    .results-body{display:grid;gap:14px;align-items:start}
+    .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
     .user-card{
-      background:var(--panel);
+      background:var(--surface);
       border:1px solid var(--border);
-      border-radius:16px;
+      border-radius:var(--radius);
       padding:14px;
       display:grid;
       grid-template-columns:64px 1fr;
       gap:12px;
       align-items:center;
-      box-shadow:0 12px 30px rgba(17,24,39,.06);
+      box-shadow:none;
       position:relative;
       overflow:hidden;
       animation:cardIn .35s ease both;
@@ -285,28 +377,86 @@
       content:"";
       position:absolute;
       inset:0;
-      background:linear-gradient(120deg, rgba(21,122,110,.12), transparent 60%);
+      background:linear-gradient(90deg, rgba(36,89,214,.08), transparent 70%);
       opacity:0;
       transition:opacity .2s ease;
       pointer-events:none;
     }
     .user-card:hover::after{opacity:1}
-    .avatar-mail{display:block;border-radius:14px}
-    .avatar-mail:focus{outline:none;box-shadow:var(--ring)}
+    .user-card.is-selected{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(36,89,214,.12);
+    }
+    .user-card.is-emailed{
+      background:linear-gradient(180deg, rgba(17,132,91,.08), var(--panel) 74%);
+      border-color:rgba(17,132,91,.44);
+      box-shadow:0 0 0 1px rgba(17,132,91,.08);
+    }
+    .user-card.is-emailed::before{
+      background:var(--success);
+      bottom:0;
+      content:"";
+      left:0;
+      position:absolute;
+      top:0;
+      width:4px;
+      z-index:1;
+    }
+    .user-card.is-emailed::after{
+      background:linear-gradient(90deg, rgba(17,132,91,.1), transparent 70%);
+    }
+    .avatar-link{display:block;border-radius:var(--radius);cursor:pointer}
+    .avatar-link:focus{outline:none;box-shadow:var(--ring)}
     .avatar{
       width:64px;
       height:64px;
-      border-radius:14px;
+      border-radius:var(--radius);
       object-fit:cover;
       border:1px solid var(--border);
       display:block;
       background:var(--surface);
+    }
+    .avatar-fallback{
+      align-items:center;
+      color:var(--accent);
+      display:flex;
+      font-family:var(--font-display);
+      font-size:18px;
+      font-weight:800;
+      justify-content:center;
+      text-transform:uppercase;
     }
     .name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .username{color:var(--accent);font-weight:700;text-decoration:none}
     .username:hover{text-decoration:underline}
     .dim{color:var(--muted);font-size:12px}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+    .email-status{
+      align-items:center;
+      background:rgba(17,132,91,.1);
+      border:1px solid rgba(17,132,91,.24);
+      border-radius:var(--radius-sm);
+      color:var(--success);
+      display:flex;
+      flex-wrap:wrap;
+      font-size:12px;
+      font-weight:800;
+      gap:7px;
+      line-height:1.35;
+      padding:7px 9px;
+    }
+    .email-status::before{
+      background:var(--success);
+      border-radius:999px;
+      content:"";
+      flex:0 0 auto;
+      height:8px;
+      width:8px;
+    }
+    .email-status-detail{
+      color:var(--muted);
+      font-weight:600;
+    }
     .nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:inline-block}
     .pagination{
       display:grid;
@@ -319,8 +469,44 @@
       align-items:center;
       gap:8px;
       flex-wrap:wrap;
+      justify-content:center;
     }
     .pager.is-loading{pointer-events:none;opacity:.6}
+    .page-jump{
+      align-items:center;
+      display:flex;
+      gap:8px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    .page-jump label{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:600;
+      text-transform:none;
+    }
+    .page-jump input{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius-sm);
+      color:var(--text);
+      font-family:var(--font-body);
+      height:30px;
+      min-height:30px;
+      padding:4px 8px;
+      text-align:center;
+      width:84px;
+    }
+    .page-jump button{
+      box-shadow:none;
+      font-family:var(--font-body);
+      font-size:12px;
+      font-weight:700;
+      height:30px;
+      min-height:30px;
+      padding:0 10px;
+    }
+    .page-jump.is-loading{pointer-events:none;opacity:.6}
     .pager-btn{
       background:var(--surface);
       border:1px solid var(--border);
@@ -331,7 +517,7 @@
       min-width:30px;
       height:30px;
       padding:0 8px;
-      border-radius:999px;
+      border-radius:var(--radius-sm);
       cursor:pointer;
       font-family:var(--font-body);
       display:inline-flex;
@@ -362,7 +548,7 @@
       color:var(--text);
       border:1px solid var(--border);
       padding:10px 14px;
-      border-radius:12px;
+      border-radius:var(--radius);
       box-shadow:var(--shadow);
       opacity:0;
       pointer-events:none;
@@ -395,7 +581,16 @@
       .workspace{grid-template-columns:1fr}
     }
     @media (max-width:720px){
+      .container{padding:22px 14px 48px}
+      .hero-title{font-size:31px}
+      .hero-card{grid-template-columns:1fr}
+      .hero-callout{grid-column:auto}
+      .rate-limit{grid-column:auto}
+      .rate-grid{grid-template-columns:1fr}
       .field-grid,.field-grid.three{grid-template-columns:1fr}
+      .list{grid-template-columns:1fr}
+      .panel-head{grid-template-columns:1fr}
+      .panel-head .badge{justify-self:start}
       .hero-actions{width:100%}
       .hero-actions button{flex:1}
     }
@@ -403,171 +598,710 @@
       *,*::before,*::after{animation:none !important;transition:none !important}
     }
     :root[data-theme="dark"]{
-      --bg:#0f1417;
-      --panel:#151b20;
-      --surface:#11171c;
-      --text:#e6edf3;
-      --muted:#9aa6b2;
-      --border:#232d37;
-      --chip:#0f1417;
-      --accent:#2cb6a7;
-      --accent-strong:#1aa294;
-      --accent-2:#f2a33b;
-      --shadow:0 18px 40px rgba(0,0,0,.35);
-      --ring:0 0 0 3px rgba(44,182,167,.25);
+      --bg:#101214;
+      --panel:#171a1d;
+      --surface:#121518;
+      --surface-strong:#20252a;
+      --text:#edf1f5;
+      --muted:#9ca8b6;
+      --border:#2b3138;
+      --chip:#20262b;
+      --accent:#6da2ff;
+      --accent-strong:#8bb6ff;
+      --accent-2:#35c8a8;
+      --shadow:0 18px 38px rgba(0,0,0,.34);
+      --ring:0 0 0 3px rgba(109,162,255,.24);
     }
     :root[data-theme="dark"] body{
       background:
-        radial-gradient(800px 420px at 10% -10%, rgba(44,182,167,.22), transparent 60%),
-        radial-gradient(900px 520px at 110% 10%, rgba(242,163,59,.2), transparent 60%),
-        linear-gradient(180deg, #0f1417 0%, #0c1014 55%, #0b0f13 100%);
+        linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 240px),
+        linear-gradient(180deg, var(--bg) 0%, #0b0c0e 100%);
     }
     :root[data-theme="dark"] body::before{
-      background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0, rgba(255,255,255,.05) 1px, transparent 1px, transparent 10px);
-      opacity:.2;
+      background-image:
+        linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      opacity:.35;
     }
     :root[data-ui="glass"]{
-      --panel:rgba(255,255,255,.78);
-      --surface:rgba(255,255,255,.6);
-      --border:rgba(17,24,39,.12);
-      --shadow:0 20px 50px rgba(16,24,40,.12);
+      --panel:rgba(255,255,255,.82);
+      --surface:rgba(248,250,252,.72);
+      --border:rgba(91,111,132,.24);
+      --shadow:0 16px 36px rgba(22,32,44,.1);
     }
     :root[data-ui="glass"] .panel,
     :root[data-ui="glass"] .hero-card{
       backdrop-filter:blur(12px) saturate(120%);
     }
     :root[data-theme="dark"][data-ui="glass"]{
-      --panel:rgba(18,24,30,.75);
-      --surface:rgba(12,18,22,.6);
-      --border:rgba(255,255,255,.08);
-      --shadow:0 18px 40px rgba(0,0,0,.4);
+      --panel:rgba(23,26,29,.78);
+      --surface:rgba(18,21,24,.68);
+      --border:rgba(255,255,255,.1);
+      --shadow:0 18px 42px rgba(0,0,0,.36);
+    }
+    .container{
+      max-width:1320px;
+      padding:20px 20px 56px;
+    }
+    .app-header{
+      align-items:center;
+      border-bottom:1px solid var(--border);
+      display:grid;
+      gap:18px;
+      grid-template-columns:minmax(0,1fr) auto;
+      margin-bottom:14px;
+      padding-bottom:16px;
+    }
+    .brand-block{
+      display:grid;
+      gap:6px;
+      min-width:0;
+    }
+    .app-title{
+      font-family:var(--font-display);
+      font-size:30px;
+      line-height:1.12;
+      margin:0;
+    }
+    .app-subtitle{
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.5;
+      margin:0;
+      max-width:56ch;
+    }
+    .top-actions{
+      align-items:center;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      justify-content:flex-end;
+    }
+    .search-open-btn{
+      min-height:34px;
+      padding:8px 14px;
+      box-shadow:none;
+      font-family:var(--font-body);
+      font-weight:700;
+    }
+    .rate-strip{
+      align-items:center;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      display:grid;
+      gap:12px;
+      grid-template-columns:minmax(220px,1.1fr) minmax(0,2fr) auto;
+      margin-bottom:16px;
+      padding:12px;
+    }
+    .rate-strip .rate-title strong{
+      font-size:11px;
+    }
+    .rate-strip .rate-grid{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    .rate-strip .rate-cell{
+      background:var(--surface);
+      padding:9px 10px;
+    }
+    .workspace{
+      grid-template-columns:1fr;
+      gap:18px;
+    }
+    .modal-backdrop{
+      align-items:start;
+      background:rgba(15,23,42,.42);
+      display:grid;
+      inset:0;
+      justify-items:center;
+      overflow:auto;
+      padding:28px 16px;
+      position:fixed;
+      z-index:20;
+    }
+    .modal-backdrop[hidden]{
+      display:none;
+    }
+    body.modal-open{
+      overflow:hidden;
+    }
+    .search-modal-panel{
+      display:grid;
+      grid-template-rows:auto minmax(0,1fr);
+      max-height:calc(100vh - 56px);
+      max-width:720px;
+      overflow:hidden;
+      position:relative;
+      top:auto;
+      width:min(720px,100%);
+    }
+    .search-modal-panel form{
+      overflow:auto;
+      overscroll-behavior:contain;
+    }
+    .panel{
+      padding:0;
+    }
+    .panel-head{
+      border-bottom:1px solid var(--border);
+      margin:0;
+      padding:16px 18px;
+    }
+    .panel-head > div:first-child{
+      min-width:0;
+    }
+    .panel-sub{
+      grid-column:auto;
+      margin-top:4px;
+    }
+    form{
+      display:grid;
+      gap:14px;
+      padding:16px 18px 18px;
+    }
+    .form-section{
+      display:grid;
+      gap:12px;
+    }
+    .section-heading{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:end;
+    }
+    .section-heading h3{
+      font-family:var(--font-display);
+      font-size:14px;
+      line-height:1.25;
+      margin:0;
+    }
+    .section-heading span{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.4;
+      text-align:right;
+    }
+    .field-grid{
+      gap:10px;
+      margin-top:0;
+    }
+    .field-grid.primary{
+      grid-template-columns:1fr;
+    }
+    .field-grid.compact{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    .field > label{
+      min-height:0;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select{
+      min-height:44px;
+    }
+    .template-row,
+    .options-grid{
+      background:transparent;
+      border:0;
+      display:grid;
+      gap:8px;
+      margin-top:0;
+      padding:0;
+    }
+    .template-row{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .template-label{
+      grid-column:1 / -1;
+      padding:0;
+    }
+    .options-grid{
+      grid-template-columns:1fr;
+    }
+    .email-category-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .check{
+      color:var(--text);
+      line-height:1.35;
+      text-transform:none;
+    }
+    .option-card{
+      align-items:flex-start;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius-sm);
+      cursor:pointer;
+      min-height:42px;
+      padding:10px;
+    }
+    .option-card:hover{
+      border-color:rgba(36,89,214,.45);
+    }
+    .form-actions{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius-sm);
+      margin-top:0;
+      padding:10px;
+    }
+    .form-actions button{
+      min-height:42px;
+    }
+    .form-actions #searchBtn{
+      flex:1;
+    }
+    .results-panel{
+      min-height:620px;
+    }
+    .results-header{
+      align-items:center;
+    }
+    .results-header .controls{
+      justify-content:flex-end;
+    }
+    .results-top{
+      align-items:flex-start;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius-sm);
+      padding:10px 12px;
+    }
+    .results{
+      padding:16px 18px 18px;
+    }
+    .empty-state{
+      align-items:center;
+      color:var(--muted);
+      display:grid;
+      gap:8px;
+      min-height:410px;
+      padding:40px 20px;
+      place-items:center;
+      text-align:center;
+    }
+    .empty-state h3{
+      color:var(--text);
+      font-family:var(--font-display);
+      font-size:20px;
+      margin:0;
+    }
+    .empty-state p{
+      font-size:13px;
+      line-height:1.55;
+      margin:0;
+      max-width:36ch;
+    }
+    .empty-mark{
+      align-items:center;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      color:var(--accent);
+      display:flex;
+      font-family:var(--font-display);
+      font-size:22px;
+      font-weight:700;
+      height:54px;
+      justify-content:center;
+      width:54px;
+    }
+    .list{
+      grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
+      gap:12px;
+    }
+    .user-card{
+      align-items:start;
+      background:var(--panel);
+      grid-template-columns:56px 1fr;
+      min-width:0;
+      padding:12px;
+    }
+    .avatar-link{
+      border-radius:var(--radius);
+      cursor:pointer;
+      display:block;
+      position:relative;
+      z-index:1;
+    }
+    .avatar-link:focus{
+      outline:none;
+      box-shadow:var(--ring);
+    }
+    .avatar{
+      height:56px;
+      width:56px;
+    }
+    .user-main{
+      display:grid;
+      gap:8px;
+      min-width:0;
+      position:relative;
+      z-index:1;
+    }
+    .user-head{
+      align-items:flex-start;
+      display:flex;
+      gap:10px;
+      justify-content:space-between;
+      min-width:0;
+    }
+    .name-row{
+      min-width:0;
+    }
+    .compose-pill{
+      align-items:center;
+      background:var(--accent);
+      border:1px solid transparent;
+      border-radius:var(--radius-sm);
+      color:#fff;
+      display:inline-flex;
+      flex:0 0 auto;
+      font-size:12px;
+      font-weight:700;
+      min-height:32px;
+      padding:7px 10px;
+      position:relative;
+      text-decoration:none;
+      z-index:1;
+    }
+    .compose-pill:hover{
+      background:var(--accent-strong);
+      color:#fff;
+      text-decoration:none;
+    }
+    .compose-pill.is-repeat{
+      background:var(--surface);
+      border-color:rgba(17,132,91,.32);
+      color:var(--success);
+      box-shadow:none;
+    }
+    .compose-pill.is-repeat:hover{
+      background:rgba(17,132,91,.12);
+      color:var(--success);
+      text-decoration:none;
+    }
+    .row{
+      margin-top:0;
+    }
+    .modal-head{
+      align-items:start;
+      grid-template-columns:minmax(0,1fr) auto auto;
+    }
+    .modal-close{
+      align-items:center;
+      background:var(--surface);
+      border:1px solid var(--border);
+      box-shadow:none;
+      color:var(--text);
+      display:inline-flex;
+      font-family:var(--font-body);
+      font-size:15px;
+      height:34px;
+      justify-content:center;
+      line-height:1;
+      padding:0;
+      width:34px;
+    }
+    @media (max-width:1100px){
+      .app-header,
+      .rate-strip{
+        grid-template-columns:1fr;
+      }
+      .workspace{
+        grid-template-columns:1fr;
+      }
+      .top-actions,
+      .rate-strip .rate-head{
+        justify-content:flex-start;
+      }
+      .rate-strip .rate-grid{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+      }
+    }
+    @media (max-width:720px){
+      .container{
+        padding:14px 12px 44px;
+      }
+      .app-title{
+        font-size:25px;
+      }
+      .top-actions button{
+        flex:1;
+      }
+      .modal-backdrop{
+        padding:10px;
+      }
+      .search-modal-panel{
+        max-height:calc(100vh - 20px);
+      }
+      .rate-strip .rate-grid,
+      .field-grid,
+      .field-grid.compact,
+      .email-category-grid,
+      .template-row,
+      .list{
+        grid-template-columns:1fr;
+      }
+      .panel-head{
+        grid-template-columns:1fr;
+        padding:14px;
+      }
+      .panel-head.modal-head{
+        grid-template-columns:minmax(0,1fr) auto;
+      }
+      .panel-head.modal-head .badge{
+        grid-column:1;
+        justify-self:start;
+      }
+      .panel-head.modal-head .modal-close{
+        grid-column:2;
+        grid-row:1 / span 2;
+      }
+      form,
+      .results{
+        padding:14px;
+      }
+      .section-heading{
+        align-items:flex-start;
+        flex-direction:column;
+        gap:4px;
+      }
+      .section-heading span{
+        text-align:left;
+      }
+      .user-head{
+        flex-direction:column;
+      }
+      .compose-pill{
+        width:100%;
+        justify-content:center;
+      }
+      .empty-state{
+        min-height:320px;
+      }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="hero">
-      <div class="hero-text">
+    <header class="app-header">
+      <div class="brand-block">
         <div class="eyebrow">Founder outreach toolkit</div>
-        <div class="hero-title">GitHub User Search</div>
-        <div class="hero-sub">Find builders by keyword, location, and account age. Filter for public emails and draft outreach fast.</div>
-        <div class="hero-actions">
-          <button id="toggleTheme" type="button" class="chip toggle">Dark</button>
-          <button id="toggleStyle" type="button" class="chip toggle">Glass</button>
-        </div>
+        <h1 class="app-title">GitHub User Search</h1>
+        <p class="app-subtitle">Build a focused outreach list from public profiles and websites.</p>
       </div>
-      <div class="hero-card">
-        <div class="stat">
-          <div class="stat-label">Signal mix</div>
-          <div class="stat-value">Keyword, location, and created date</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Enrichment</div>
-          <div class="stat-value">Public profile email and metadata</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Outreach</div>
-          <div class="stat-value">Email templates with one-click compose</div>
-        </div>
-        <div class="hero-callout">Tip: Add a GitHub token in <code>.env</code> to raise rate limits.</div>
+      <div class="top-actions">
+        <button id="openSearchModalBtn" type="button" class="search-open-btn">Search setup</button>
+        <button id="showEmailedBtn" type="button" class="secondary-btn">Emailed profiles</button>
+        <button id="toggleTheme" type="button" class="chip toggle">Dark</button>
+        <button id="toggleStyle" type="button" class="chip toggle">Glass</button>
       </div>
     </header>
 
-    <main class="workspace">
-      <section class="panel form-panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Search filters</h2>
-          <div class="badge">Targeted list builder</div>
-          <p class="panel-sub">Provide at least one filter to run a search.</p>
+    <section class="rate-strip" aria-live="polite">
+      <div class="rate-head">
+        <div class="rate-title">
+          <strong>GitHub API token</strong>
+          <span id="rateTokenState">Checking...</span>
+        </div>
+      </div>
+      <div class="rate-grid">
+        <div class="rate-cell">
+          <span class="rate-label">Core remaining</span>
+          <span id="coreRateValue" class="rate-value">--</span>
+        </div>
+        <div class="rate-cell">
+          <span class="rate-label">Search remaining</span>
+          <span id="searchRateValue" class="rate-value">--</span>
+        </div>
+        <div class="rate-cell">
+          <span class="rate-label">Reset time</span>
+          <span id="rateResetValue" class="rate-value rate-reset">--</span>
+        </div>
+      </div>
+      <button id="refreshRateBtn" type="button" class="secondary-btn rate-refresh">Refresh</button>
+    </section>
+
+    <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle" hidden>
+      <section class="panel form-panel search-modal-panel">
+        <div class="panel-head modal-head">
+          <div>
+            <h2 class="panel-title" id="searchModalTitle">Search setup</h2>
+            <p class="panel-sub">Use one or more filters.</p>
+          </div>
+          <div class="badge">Step 1</div>
+          <button class="modal-close" id="closeSearchModalBtn" type="button" aria-label="Close search setup">X</button>
         </div>
 
         <form id="searchForm">
-          <div class="field-grid">
-            <div class="field">
-              <label for="keyword">Keyword</label>
-              <input type="text" id="keyword" placeholder='e.g., "golang", "react", "machine learning"'>
+          <div class="form-section">
+            <div class="section-heading">
+              <h3>Free web lookup</h3>
+              <span>Website/domain crawler</span>
             </div>
-            <div class="field">
-              <label for="country">Country / Location</label>
-              <input type="text" id="country" placeholder="e.g., Poland, Germany, San Francisco">
+            <div class="field-grid primary">
+              <div class="field">
+                <label for="webLookupTarget">Website or domain</label>
+                <input type="text" id="webLookupTarget" placeholder="e.g., company.com or https://company.com">
+              </div>
+              <div class="field">
+                <label for="webLookupMaxPages">Pages to scan</label>
+                <input type="number" id="webLookupMaxPages" min="1" max="60" value="25">
+              </div>
             </div>
-          </div>
-
-          <div class="field-grid three">
-            <div class="field">
-              <label for="createdFrom">Created from</label>
-              <input type="date" id="createdFrom">
-            </div>
-            <div class="field">
-              <label for="createdTo">Created to</label>
-              <input type="date" id="createdTo">
-            </div>
-            <div class="field">
-              <label for="perPage">Per page (max 100)</label>
-              <input type="number" id="perPage" min="1" max="100" value="20">
-            </div>
-          </div>
-          <div class="field-grid">
-            <div class="field">
-              <label for="senderName">Your name (used in email)</label>
-              <input type="text" id="senderName" placeholder="e.g., Alice Chen">
-            </div>
-            <div class="field">
-              <label for="composeProvider">Compose with</label>
-              <select id="composeProvider">
-                <option value="mailto">Default mail app</option>
-                <option value="gmail">Gmail (web)</option>
-                <option value="outlook">Outlook.com</option>
-              </select>
+            <div class="action-row">
+              <button id="webLookupBtn" type="button" class="secondary-btn">Lookup Website</button>
             </div>
           </div>
 
-          <div class="template-row">
-            <span class="template-label">Email template</span>
-            <label class="check"><input type="radio" name="emailTpl" id="tpl-opportunity" value="opportunity" checked> Opportunity to Collaborate</label>
-            <label class="check"><input type="radio" name="emailTpl" id="tpl-recruiter" value="recruiter"> Recruiter (Senior Developer)</label>
-            <label class="check"><input type="radio" name="emailTpl" id="tpl-collaboration" value="collaboration"> Collaboration Support (Europe)</label>
+          <div class="form-section">
+            <div class="section-heading">
+              <h3>Find profiles</h3>
+              <span>Keyword, location, or account age</span>
+            </div>
+            <div class="field-grid primary">
+              <div class="field">
+                <label for="keyword">Keyword</label>
+                <input type="text" id="keyword" placeholder='e.g., "golang", "react", "machine learning"'>
+              </div>
+              <div class="field">
+                <label for="country">Country / Location</label>
+                <input type="text" id="country" placeholder="e.g., Poland, Germany, San Francisco">
+              </div>
+            </div>
+            <div class="field-grid compact">
+              <div class="field">
+                <label for="createdFrom">Created from</label>
+                <input type="date" id="createdFrom">
+              </div>
+              <div class="field">
+                <label for="createdTo">Created to</label>
+                <input type="date" id="createdTo">
+              </div>
+              <div class="field">
+                <label for="perPage">Per page</label>
+                <input type="number" id="perPage" min="1" max="100" value="20">
+              </div>
+            </div>
           </div>
 
-          <div class="options-grid">
-            <label class="check"><input type="checkbox" id="emailOnly" checked> Only users with an email</label>
-            <label class="check"><input type="checkbox" id="scrapeWebsite"> Try to parse email from website (slower)</label>
-            <label class="check"><input type="checkbox" id="scrapeReadme"> Try to parse email from profile README</label>
+          <div class="form-section">
+            <div class="section-heading">
+              <h3>Email setup</h3>
+              <span>Sender, provider, and template</span>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="senderName">Your name</label>
+                <input type="text" id="senderName" placeholder="e.g., Alice Chen">
+              </div>
+              <div class="field">
+                <label for="composeProvider">Compose with</label>
+                <select id="composeProvider">
+                  <option value="mailto">Default mail app</option>
+                  <option value="gmail">Gmail (web)</option>
+                  <option value="outlook">Outlook.com</option>
+                </select>
+              </div>
+            </div>
+            <div class="template-row">
+              <span class="template-label">Email template</span>
+              <label class="check option-card"><input type="radio" name="emailTpl" id="tpl-opportunity" value="opportunity" checked> Join our team</label>
+              <label class="check option-card"><input type="radio" name="emailTpl" id="tpl-recruiter" value="recruiter"> Senior developer</label>
+              <label class="check option-card"><input type="radio" name="emailTpl" id="tpl-devops" value="devops"> DevOps / Cloud architect</label>
+              <label class="check option-card"><input type="radio" name="emailTpl" id="tpl-collaboration" value="collaboration"> Collaboration support</label>
+            </div>
           </div>
 
-          <div class="action-row">
+          <div class="form-section">
+            <div class="section-heading">
+              <h3>Contact quality</h3>
+              <span>Email sources</span>
+            </div>
+            <div class="options-grid">
+              <label class="check option-card"><input type="checkbox" id="emailOnly" checked> Only users with an email</label>
+              <label class="check option-card"><input type="checkbox" id="scrapeWebsite"> Parse homepage email</label>
+              <label class="check option-card"><input type="checkbox" id="scrapeReadme"> Parse profile README email</label>
+              <label class="check option-card"><input type="checkbox" id="scrapeRepoDocs"> Parse public repo docs</label>
+              <label class="check option-card"><input type="checkbox" id="scrapeCommits"> Parse recent public commits</label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-heading">
+              <h3>Email category</h3>
+              <span>Filter by mailbox type</span>
+            </div>
+            <div class="options-grid email-category-grid">
+              <label class="check option-card"><input type="checkbox" name="emailCategory" value="gmail" checked> Gmail</label>
+              <label class="check option-card"><input type="checkbox" name="emailCategory" value="outlook" checked> Outlook / Hotmail</label>
+              <label class="check option-card"><input type="checkbox" name="emailCategory" value="proton" checked> Proton Mail</label>
+              <label class="check option-card"><input type="checkbox" name="emailCategory" value="icloud" checked> iCloud Mail</label>
+              <label class="check option-card"><input type="checkbox" name="emailCategory" value="yahoo" checked> Yahoo Mail</label>
+              <label class="check option-card"><input type="checkbox" name="emailCategory" value="personal" checked> Other personal mail</label>
+              <label class="check option-card"><input type="checkbox" name="emailCategory" value="education"> Education mail</label>
+              <label class="check option-card"><input type="checkbox" name="emailCategory" value="company"> Company mail</label>
+            </div>
+            <div class="action-row">
+              <button id="personalMailOnlyBtn" type="button" class="secondary-btn">Personal mail only</button>
+              <button id="allMailTypesBtn" type="button" class="secondary-btn">All mail types</button>
+            </div>
+          </div>
+
+          <div class="action-row form-actions">
             <button id="searchBtn" type="submit">Search</button>
             <button id="resetBtn" type="button" class="secondary-btn">Reset</button>
             <span id="loading" class="loading" aria-live="polite"><span class="spinner"></span> Searching...</span>
           </div>
         </form>
       </section>
+    </div>
 
+    <main class="workspace">
       <section class="panel results-panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Results</h2>
-          <div class="badge">Email-ready list</div>
-          <p class="panel-sub">Matches appear here with contact info.</p>
+        <div class="panel-head results-header">
+          <div>
+            <h2 class="panel-title">Results</h2>
+            <p class="panel-sub">Email-ready profiles appear here.</p>
+          </div>
+          <div class="controls" id="resultActions" style="display:none;">
+            <button class="secondary-btn" id="copyEmailsBtn" type="button" title="Copy all emails on this page">Copy Emails</button>
+            <button class="secondary-btn" id="exportCsvBtn" type="button" title="Download CSV for this page">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-mark">GH</div>
+          <h3>No search yet</h3>
+          <p>Profiles and contact details will appear here after a search.</p>
+          <button id="openSearchEmptyBtn" type="button" class="search-open-btn">Search setup</button>
         </div>
 
         <div class="results" id="results" style="display:none;">
           <div class="results-top">
             <div class="meta" id="meta"></div>
-            <div class="controls" id="resultActions" style="display:none;">
-              <button class="secondary-btn" id="copyEmailsBtn" type="button" title="Copy all emails on this page">Copy Emails</button>
-              <button class="secondary-btn" id="exportCsvBtn" type="button" title="Download CSV for this page">Export CSV</button>
-            </div>
           </div>
-          <div class="list" id="list"></div>
+          <div class="results-body">
+            <div class="list" id="list"></div>
+          </div>
 
           <div class="pagination">
             <div class="pager" id="pager" aria-label="Pagination"></div>
+            <form class="page-jump" id="pageJumpForm">
+              <label for="pageJumpInput">Go to page</label>
+              <input type="number" id="pageJumpInput" min="1" step="1" inputmode="numeric" placeholder="Page">
+              <button type="submit" class="secondary-btn">Go</button>
+            </form>
             <div class="count" id="countInfo"></div>
           </div>
 
           <div class="footer-note">
             Tip: Add a GitHub token in <code>.env</code> to raise rate limits (5,000 req/hr).
-            Only public profile emails are shown; optional website parsing may surface an email from the user's homepage.
+            Only public contact data is shown; free lookup can check websites, contact pages, sitemaps, READMEs, repo docs, and recent public commits.
           </div>
         </div>
       </section>
@@ -577,18 +1311,37 @@
   <div id="toast" class="toast"><span class="ok">OK</span><span id="toastText">Copied</span></div>
 
   <script>
-    // ---------- constants (your job link) ----------
-    const JOB_LINK = "https://docs.google.com/document/d/1l886kGgvB_a9AYCFepSxbcOXTE86jgOx7NJkPAcVj0I/edit?tab=t.pdncpgx81jy0#heading=h.4orukig2d4zl";
+    // ---------- constants ----------
     const SUBJECT_RECRUITER = "Senior Developer Opportunity (Laravel + React)";
-    const SUBJECT_OPPORTUNITY = "Opportunity to Collaborate";
+    const SUBJECT_OPPORTUNITY_OPTIONS = ["Join our team", "Join our Business"];
     const SUBJECT_COLLABORATION = "Collaboration Request";
+    const SUBJECT_DEVOPS = "DevOps Engineer / Cloud Architect Freelance Engagement";
+    const EMAIL_CATEGORY_LABELS = {
+      gmail: "Gmail",
+      outlook: "Outlook/Microsoft",
+      proton: "Proton Mail",
+      icloud: "iCloud Mail",
+      yahoo: "Yahoo Mail",
+      personal: "Other Personal",
+      education: "Education",
+      company: "Company"
+    };
+    const PERSONAL_EMAIL_CATEGORIES = ["gmail", "outlook", "proton", "icloud", "yahoo", "personal"];
 
     // ---------- DOM ----------
     const form = document.getElementById("searchForm");
+    const searchModal = document.getElementById("searchModal");
+    const openSearchModalBtn = document.getElementById("openSearchModalBtn");
+    const openSearchEmptyBtn = document.getElementById("openSearchEmptyBtn");
+    const closeSearchModalBtn = document.getElementById("closeSearchModalBtn");
+    const showEmailedBtn = document.getElementById("showEmailedBtn");
     const results = document.getElementById("results");
+    const emptyState = document.getElementById("emptyState");
     const meta = document.getElementById("meta");
     const list = document.getElementById("list");
     const pagerEl = document.getElementById("pager");
+    const pageJumpForm = document.getElementById("pageJumpForm");
+    const pageJumpInput = document.getElementById("pageJumpInput");
     const countInfo = document.getElementById("countInfo");
     const toast = document.getElementById("toast");
     const toastText = document.getElementById("toastText");
@@ -605,15 +1358,65 @@
     const resultActions = document.getElementById("resultActions");
     const searchBtn = document.getElementById("searchBtn");
     const resetBtn = document.getElementById("resetBtn");
-
+    const webLookupBtn = document.getElementById("webLookupBtn");
+    const webLookupTarget = document.getElementById("webLookupTarget");
+    const webLookupMaxPages = document.getElementById("webLookupMaxPages");
+    const personalMailOnlyBtn = document.getElementById("personalMailOnlyBtn");
+    const allMailTypesBtn = document.getElementById("allMailTypesBtn");
+    const refreshRateBtn = document.getElementById("refreshRateBtn");
+    const rateTokenState = document.getElementById("rateTokenState");
+    const coreRateValue = document.getElementById("coreRateValue");
+    const searchRateValue = document.getElementById("searchRateValue");
+    const rateResetValue = document.getElementById("rateResetValue");
     let lastPayload = null;
     let lastUsers = [];
     let lastEstimatedPages = 1;
+    let searchModalReturnFocus = null;
+
+    function openSearchModal(trigger){
+      if (!searchModal) return;
+      searchModalReturnFocus = trigger || document.activeElement;
+      searchModal.hidden = false;
+      document.body.classList.add("modal-open");
+      requestAnimationFrame(()=>{
+        const keywordInput = document.getElementById("keyword");
+        if (keywordInput) keywordInput.focus();
+      });
+    }
+
+    function closeSearchModal(){
+      if (!searchModal) return;
+      searchModal.hidden = true;
+      document.body.classList.remove("modal-open");
+      if (searchModalReturnFocus && typeof searchModalReturnFocus.focus === "function") {
+        searchModalReturnFocus.focus();
+      }
+    }
+
+    if (openSearchModalBtn) {
+      openSearchModalBtn.addEventListener("click", ()=>openSearchModal(openSearchModalBtn));
+    }
+    if (openSearchEmptyBtn) {
+      openSearchEmptyBtn.addEventListener("click", ()=>openSearchModal(openSearchEmptyBtn));
+    }
+    if (closeSearchModalBtn) {
+      closeSearchModalBtn.addEventListener("click", closeSearchModal);
+    }
+    if (searchModal) {
+      searchModal.addEventListener("click", (e)=>{
+        if (e.target === searchModal) closeSearchModal();
+      });
+    }
+    document.addEventListener("keydown", (e)=>{
+      if (e.key === "Escape" && searchModal && !searchModal.hidden) {
+        closeSearchModal();
+      }
+    });
 
     // Apply alternative UI by default and allow switching
     function applyUiStyle(style){
       document.documentElement.dataset.ui = style;
-      if (toggleStyleBtn) toggleStyleBtn.textContent = style === "glass" ? "Paper" : "Glass";
+      if (toggleStyleBtn) toggleStyleBtn.textContent = style === "glass" ? "Solid" : "Glass";
     }
     (function initUiStyle(){
       const saved = localStorage.getItem("uiStyle") || "classic";
@@ -657,7 +1460,38 @@
     }
 
     function queryToText(q){
-      return `keyword="${q.keyword || ""}", location="${q.country || ""}", created ${q.createdFrom || "n/a"} .. ${q.createdTo || "n/a"}, perPage=${q.perPage}, page=${q.page}, emailOnly=${q.emailOnly ? "yes" : "no"}, scrapeWebsite=${q.scrapeWebsite ? "yes" : "no"}, scrapeReadme=${q.scrapeReadme ? "yes" : "no"}`;
+      const categories = Array.isArray(q.emailCategories) && q.emailCategories.length
+        ? q.emailCategories.map((category)=>EMAIL_CATEGORY_LABELS[category] || category).join(", ")
+        : "none";
+      return `keyword="${q.keyword || ""}", location="${q.country || ""}", created ${q.createdFrom || "n/a"} .. ${q.createdTo || "n/a"}, perPage=${q.perPage}, page=${q.page}, emailOnly=${q.emailOnly ? "yes" : "no"}, email categories=${categories}, scrapeWebsite=${q.scrapeWebsite ? "yes" : "no"}, scrapeReadme=${q.scrapeReadme ? "yes" : "no"}, scrapeRepoDocs=${q.scrapeRepoDocs ? "yes" : "no"}, scrapeCommits=${q.scrapeCommits ? "yes" : "no"}`;
+    }
+
+    function webLookupToText(data){
+      const q = data && data.query ? data.query : {};
+      const categories = Array.isArray(q.emailCategories) && q.emailCategories.length
+        ? q.emailCategories.map((category)=>EMAIL_CATEGORY_LABELS[category] || category).join(", ")
+        : "none";
+      return `website="${q.normalizedTarget || q.target || ""}", scanned pages=${data.pagesScanned || 0}, email categories=${categories}`;
+    }
+
+    function getSelectedEmailCategories(){
+      return Array.from(document.querySelectorAll('input[name="emailCategory"]:checked'))
+        .map((input)=>input.value);
+    }
+
+    function setSelectedEmailCategories(categories){
+      const selected = new Set(categories);
+      document.querySelectorAll('input[name="emailCategory"]').forEach((input)=>{
+        input.checked = selected.has(input.value);
+      });
+    }
+
+    function selectPersonalMailOnly(){
+      setSelectedEmailCategories(PERSONAL_EMAIL_CATEGORIES);
+    }
+
+    function selectAllMailTypes(){
+      setSelectedEmailCategories(Object.keys(EMAIL_CATEGORY_LABELS));
     }
 
     function buildPageRange(current, total){
@@ -698,11 +1532,67 @@
       pages.forEach((p) => addBtn(String(p), p, { active: p === safeCurrent, ariaLabel: `Page ${p}` }));
       addBtn(">", safeCurrent + 1, { disabled: safeCurrent >= safeTotal, ariaLabel: "Next page" });
       addBtn(">>", safeTotal, { disabled: safeCurrent >= safeTotal, ariaLabel: "Last page" });
+      syncPageJump(safeCurrent, safeTotal);
+    }
+
+    function syncPageJump(current, total){
+      if (!pageJumpInput) return;
+      const safeTotal = Math.max(1, total || 1);
+      pageJumpInput.value = String(Math.min(Math.max(1, current || 1), safeTotal));
+      pageJumpInput.max = String(safeTotal);
+      pageJumpInput.disabled = !lastPayload;
     }
 
     function setPagerLoading(isLoading){
       if (!pagerEl) return;
       pagerEl.classList.toggle("is-loading", !!isLoading);
+      if (pageJumpForm) pageJumpForm.classList.toggle("is-loading", !!isLoading);
+      if (pageJumpInput) pageJumpInput.disabled = !!isLoading || !lastPayload;
+    }
+
+    function formatRemaining(resource){
+      if (!resource) return "--";
+      return `${resource.remaining} / ${resource.limit}`;
+    }
+
+    function formatReset(resource){
+      if (!resource || !resource.reset) return "--";
+      return new Date(resource.reset * 1000).toLocaleString([], {
+        month:"short",
+        day:"2-digit",
+        hour:"2-digit",
+        minute:"2-digit"
+      });
+    }
+
+    function renderRateLimit(data){
+      if (!data || data.error) throw new Error((data && data.message) || "Rate limit unavailable");
+
+      rateTokenState.textContent = data.tokenLoaded ? "Token loaded from .env" : "No token loaded";
+      coreRateValue.textContent = formatRemaining(data.core);
+      searchRateValue.textContent = formatRemaining(data.search);
+
+      const coreReset = formatReset(data.core);
+      const searchReset = formatReset(data.search);
+      rateResetValue.textContent = `Core ${coreReset} | Search ${searchReset}`;
+      rateResetValue.title = `Core reset: ${coreReset}; Search reset: ${searchReset}`;
+    }
+
+    async function loadRateLimit(){
+      try{
+        if (refreshRateBtn) refreshRateBtn.disabled = true;
+        rateTokenState.textContent = "Checking...";
+        const res = await fetch("/github/rate-limit");
+        const data = await res.json();
+        renderRateLimit(data);
+      } catch (err) {
+        rateTokenState.textContent = "Unavailable";
+        coreRateValue.textContent = "--";
+        searchRateValue.textContent = "--";
+        rateResetValue.textContent = err.message || "Could not load";
+      } finally {
+        if (refreshRateBtn) refreshRateBtn.disabled = false;
+      }
     }
 
     // Compose URLs (fallbacks if mailto is blocked)
@@ -711,6 +1601,12 @@
     }
     function outlookHref(email, subject, body) {
       return `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(email)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+    function pickRandom(items){
+      return items[Math.floor(Math.random() * items.length)];
+    }
+    function buildOpportunitySubject(){
+      return pickRandom(SUBJECT_OPPORTUNITY_OPTIONS);
     }
     // New email body (recruiter template)
     function buildEmailBodyV2(receiverName, senderName){
@@ -749,16 +1645,29 @@
     function buildEmailBody(receiverName, senderName){
       const r = receiverName || "there";
       const s = senderName || "";
+      const intro = pickRandom([
+        `I hope you're having a fantastic day! My name is ${s}, and your GitHub profile stood out to me for the way you approach engineering work.`,
+        `I hope you're doing well. My name is ${s}, and I came across your GitHub profile while looking for builders with strong technical judgment.`,
+        `I hope your week is going well. My name is ${s}, and I wanted to reach out after seeing the projects and experience on your GitHub profile.`
+      ]);
+      const pitch = pickRandom([
+        "We're building a team of talented engineers who enjoy solving real-world problems and taking ownership of meaningful product work.",
+        "We're looking for people who like practical problem-solving, clean execution, and working with others who care about the quality of what they build.",
+        "We're growing our team and looking for engineers whose experience, curiosity, and execution mindset could make a strong impact."
+      ]);
+      const cta = pickRandom([
+        "If this sounds interesting, I'd be glad to share more details and learn more about what you're looking for next.",
+        "If you're open to a conversation, I'd like to connect and share more about the team and the work.",
+        "If this catches your interest, let's connect and see whether there is a good fit."
+      ]);
       return [
         `Hi ${r},`,
         "",
-        `I hope you're having a fantastic day! My name is ${s}, and I'm reaching out because your GitHub profile truly stood out to me. Your passion and expertise shine through your projects, and I believe you'd thrive in an environment that values creativity and innovation.`,
+        intro,
         "",
-        "We're assembling a dynamic team of talented engineers who love solving real-world problems and pushing boundaries. I think your skills and perspective would make a huge impact here!",
+        pitch,
         "",
-        `Check out the opportunity: ${JOB_LINK}`,
-        "",
-        "If this sparks your interest, I'd love to chat and learn more about your journey, as well as share what makes our team special.",
+        cta,
         "",
         "Let's connect soon!",
         "",
@@ -774,16 +1683,29 @@
     function buildOpportunityEmailBody(receiverName, senderName){
       const r = receiverName || "there";
       const s = senderName || "";
+      const intro = pickRandom([
+        "I hope you're having a fantastic day! My name is " + s + ", and your GitHub profile stood out to me for the way you approach engineering work.",
+        "I hope you're doing well. My name is " + s + ", and I came across your GitHub profile while looking for builders with strong technical judgment.",
+        "I hope your week is going well. My name is " + s + ", and I wanted to reach out after seeing the projects and experience on your GitHub profile."
+      ]);
+      const pitch = pickRandom([
+        "We're building a team of talented engineers who enjoy solving real-world problems and taking ownership of meaningful product work.",
+        "We're looking for people who like practical problem-solving, clean execution, and working with others who care about the quality of what they build.",
+        "We're growing our team and looking for engineers whose experience, curiosity, and execution mindset could make a strong impact."
+      ]);
+      const cta = pickRandom([
+        "If this sounds interesting, I'd be glad to share more details and learn more about what you're looking for next.",
+        "If you're open to a conversation, I'd like to connect and share more about the team and the work.",
+        "If this catches your interest, let's connect and see whether there is a good fit."
+      ]);
       return [
         "Hi " + r + ",",
         "",
-        "I hope you're having a fantastic day! My name is " + s + ", and I'm reaching out because your GitHub profile truly stood out to me. Your passion and expertise shine through your projects, and I believe you'd thrive in an environment that values creativity and innovation.",
+        intro,
         "",
-        "We're assembling a dynamic team of talented engineers who love solving real-world problems and pushing boundaries. I think your skills and perspective would make a huge impact here!",
+        pitch,
         "",
-        "Check out the opportunity: " + JOB_LINK,
-        "",
-        "If this sparks your interest, I'd love to chat and learn more about your journey, as well as share what makes our team special.",
+        cta,
         "",
         "Let's connect soon!",
         "",
@@ -807,23 +1729,136 @@
       ].join("\n");
     }
 
-    function buildComposeLink(provider, email, receiverName, username, senderName) {
+    function buildDevOpsEmailBody(receiverName, senderName){
+      const r = receiverName || "there";
+      const s = senderName || "";
+      return [
+        `Hi ${r},`,
+        "",
+        "I hope you're doing well.",
+        "",
+        "I'm currently looking for a skilled DevOps Engineer / Cloud Architect to join a freelance engagement, and your background looks highly relevant.",
+        "",
+        "This role focuses on building and optimizing cloud-native infrastructure on GCP, with strong involvement in Infrastructure as Code (Terraform/CloudFormation), CI/CD pipelines, and containerized environments (Docker, Kubernetes). You would also contribute to improving system reliability, security (DevSecOps), and performance optimization across the platform.",
+        "",
+        "We're looking for someone with hands-on experience in:",
+        "",
+        "- GCP (primary) / AWS (plus)",
+        "- Terraform or similar IaC tools",
+        "- CI/CD pipelines (GitHub Actions, GitLab CI, Jenkins, etc.)",
+        "- Python/Bash scripting",
+        "- Networking fundamentals (VPC, Load Balancing, DNS, SSL/TLS)",
+        "",
+        "Experience with serverless architectures and working in startup or freelance environments would be a strong plus.",
+        "",
+        "The engagement is freelance-based, with potential for longer-term collaboration depending on performance and project needs.",
+        "",
+        "If this sounds interesting, I'd be happy to share more details and discuss next steps.",
+        "",
+        "Looking forward to hearing from you.",
+        "",
+        "Best regards,",
+        s
+      ].join("\n");
+    }
+
+    function buildComposeDraft(email, receiverName, username, senderName) {
       const nameForReceiver = receiverName || username || "there";
       const tpl = getSelectedTemplate();
-      let subject = SUBJECT_OPPORTUNITY;
+      let subject = buildOpportunitySubject();
       let body = buildOpportunityEmailBody(nameForReceiver, senderName);
       if (tpl === "recruiter") {
         subject = SUBJECT_RECRUITER;
         body = buildEmailBodyV2(nameForReceiver, senderName);
+      } else if (tpl === "devops") {
+        subject = SUBJECT_DEVOPS;
+        body = buildDevOpsEmailBody(nameForReceiver, senderName);
       } else if (tpl === "collaboration") {
         subject = SUBJECT_COLLABORATION;
         body = buildCollaborationEmailBody(nameForReceiver, senderName);
       }
 
-      if (provider === "gmail")   return gmailHref(email, subject, body);
-      if (provider === "outlook") return outlookHref(email, subject, body);
+      return {
+        email,
+        name: receiverName || "",
+        username: username || "",
+        receiver: nameForReceiver,
+        subject,
+        body
+      };
+    }
+
+    function buildComposeHref(provider, draft) {
+      if (!draft) return "#";
+      if (provider === "gmail")   return gmailHref(draft.email, draft.subject, draft.body);
+      if (provider === "outlook") return outlookHref(draft.email, draft.subject, draft.body);
       // default: mailto
-      return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      return `mailto:${draft.email}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`;
+    }
+
+    function buildComposeLink(provider, email, receiverName, username, senderName) {
+      return buildComposeHref(provider, buildComposeDraft(email, receiverName, username, senderName));
+    }
+
+    function escapeAttr(value){
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatEmailedAt(value){
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return String(value);
+      return date.toLocaleString(undefined, {
+        year:"numeric",
+        month:"short",
+        day:"numeric",
+        hour:"2-digit",
+        minute:"2-digit"
+      });
+    }
+
+    function getEmailedMeta(user){
+      const count = Number(user && user.emailSendCount) || 0;
+      const dateLabel = formatEmailedAt(user && user.emailedAt);
+      const title = dateLabel ? `Already emailed. Last sent ${dateLabel}.` : "Already emailed.";
+      const countLabel = count > 1 ? `${count} sends` : "";
+      return { count, countLabel, dateLabel, title };
+    }
+
+    function emailedStatusHtml(user){
+      if (!user || !user.emailed) return "";
+      const meta = getEmailedMeta(user);
+      return `
+        <div class="email-status" title="${escapeAttr(meta.title)}">
+          <span>Already emailed</span>
+          ${meta.dateLabel ? `<span class="email-status-detail">Last: ${escapeAttr(meta.dateLabel)}</span>` : ""}
+          ${meta.countLabel ? `<span class="email-status-detail">${escapeAttr(meta.countLabel)}</span>` : ""}
+        </div>
+      `;
+    }
+
+    function compactSourceLabel(source){
+      const value = String(source || "");
+      if (!value) return "";
+      if (/commit/i.test(value)) return "commit";
+      if (/readme|contact\.md|security\.md|package\.json|repo docs/i.test(value)) return "repo docs";
+      if (/homepage/i.test(value)) return "homepage";
+      if (/mailto/i.test(value)) return "mailto";
+      if (/cloudflare|obfuscated|website|near email/i.test(value)) return "website";
+      if (/profile link/i.test(value)) return "profile link";
+      if (/github profile/i.test(value)) return "profile";
+      if (/sqlite/i.test(value)) return "saved";
+      if (/^https?:\/\//i.test(value)) return "source page";
+      return value.length > 18 ? value.slice(0, 17) + "..." : value;
+    }
+
+    function sourceChipHtml(label, source){
+      if (!source) return "";
+      return `<span class="chip source" title="${escapeAttr(`${label} source: ${source}`)}">${escapeAttr(label)}: ${escapeAttr(compactSourceLabel(source))}</span>`;
     }
 
     function renderUsers(users){
@@ -833,28 +1868,53 @@
 
       users.forEach(u=>{
         const card = document.createElement("div");
-        card.className = "user-card";
+        card.className = `user-card${u.emailed ? " is-emailed" : ""}`;
 
-        // Avatar: compose link if email exists; otherwise plain span
-        const avatar = u.email
-          ? `<a class="avatar-mail" href="${buildComposeLink(provider, u.email, u.name, u.username, senderName)}" target="${provider==="mailto" ? "_self" : "_blank"}" rel="noopener" title="Email ${u.name || u.username}">
-               <img class="avatar" src="${u.avatarUrl || ""}" alt="${u.username}">
+        const draft = u.email ? buildComposeDraft(u.email, u.name, u.username, senderName) : null;
+        const emailHref = draft ? buildComposeHref(provider, draft) : "";
+        const emailSubject = draft ? draft.subject : "";
+        const emailTarget = provider === "mailto" ? "_self" : "_blank";
+        const emailLabel = u.emailed ? "Email again" : "Email";
+        const emailedMeta = getEmailedMeta(u);
+        const isWebsiteContact = u.sourceType === "website";
+        const usernameLabel = isWebsiteContact
+          ? (u.username || u.email || "contact")
+          : `@${u.username || u.email || "contact"}`;
+        const avatarLabel = String(u.name || u.username || u.email || "C").replace(/[^a-z0-9]/gi, "").slice(0, 2) || "C";
+        const avatarNode = u.avatarUrl
+          ? `<img class="avatar" src="${escapeAttr(u.avatarUrl)}" alt="${escapeAttr(u.username || u.email || "contact")}" loading="lazy" decoding="async">`
+          : `<span class="avatar avatar-fallback" aria-hidden="true">${escapeAttr(avatarLabel)}</span>`;
+        const profileTitle = isWebsiteContact ? "Open source page" : "Open GitHub profile";
+
+        const avatar = u.profile
+          ? `<a class="avatar-link" href="${escapeAttr(u.profile)}" target="_blank" rel="noopener" title="${profileTitle}">
+               ${avatarNode}
              </a>`
-          : `<span class="avatar-mail" title="No email for this user">
-               <img class="avatar" src="${u.avatarUrl || ""}" alt="${u.username}">
+          : `<span class="avatar-link" title="No email for this user">
+               ${avatarNode}
              </span>`;
 
         card.innerHTML = `
           ${avatar}
-          <div>
-            <div class="name-row">
-              <a class="username" href="${u.profile}" target="_blank" rel="noopener">@${u.username}</a>
-              ${u.name ? `<span class="chip copy" role="button" tabindex="0" data-copy="${u.name}" title="Click to copy name">${u.name}</span>` : ""}
+          <div class="user-main">
+            <div class="user-head">
+              <div class="name-row">
+                ${u.profile
+                  ? `<a class="username" href="${escapeAttr(u.profile)}" target="_blank" rel="noopener">${escapeAttr(usernameLabel)}</a>`
+                  : `<span class="username">${escapeAttr(usernameLabel)}</span>`}
+                ${u.name ? `<span class="chip copy" role="button" tabindex="0" data-copy="${escapeAttr(u.name)}" title="${escapeAttr(u.nameSource ? `Click to copy name. Source: ${u.nameSource}` : "Click to copy name")}">${escapeAttr(u.name)}</span>` : ""}
+              </div>
+              ${u.email ? `<a class="compose-pill${u.emailed ? " is-repeat" : ""}" href="${escapeAttr(emailHref)}" target="${emailTarget}" rel="noopener" data-email-action="true" data-email="${escapeAttr(u.email)}" data-name="${escapeAttr(u.name || "")}" data-username="${escapeAttr(u.username || "")}" data-profile="${escapeAttr(u.profile || "")}" data-subject="${escapeAttr(emailSubject)}" data-provider="${escapeAttr(provider)}">${emailLabel}</a>` : ""}
             </div>
+            ${emailedStatusHtml(u)}
             <div class="row">
               ${u.email
                 ? `<span class="chip copy" role="button" tabindex="0" data-copy="${u.email}" title="Click to copy email">${u.email}</span>`
                 : `<span class="chip">No email</span>`}
+              ${u.emailCategoryLabel ? `<span class="chip category">${u.emailCategoryLabel}</span>` : ""}
+              ${sourceChipHtml("Email", u.emailSource)}
+              ${u.nameSource && u.nameSource !== "GitHub profile" ? sourceChipHtml("Name", u.nameSource) : ""}
+              ${u.emailed ? `<span class="chip sent" title="${escapeAttr(emailedMeta.title)}">Emailed${u.emailSendCount > 1 ? ` x${u.emailSendCount}` : ""}</span>` : ""}
               ${u.location ? `<span class="chip">${u.location}</span>` : ""}
               ${u.company ? `<span class="chip">${u.company}</span>` : ""}
               ${u.createdAt ? `<span class="chip">${new Date(u.createdAt).toISOString().slice(0,10)}</span>` : ""}
@@ -879,13 +1939,91 @@
       }
     });
 
-    // If avatar has no email (it's a span, not a link), show toast
-    list.addEventListener("click",(e)=>{
-      const noMail = e.target.closest(".avatar-mail:not(a)");
-      if(noMail){
-        e.preventDefault();
-        showToast("No email for this user");
+    function updateLocalEmailedState(email, sentAt){
+      const normalized = String(email || "").trim().toLowerCase();
+      let updatedUser = null;
+      lastUsers = lastUsers.map((user)=>{
+        if (String(user.email || "").trim().toLowerCase() !== normalized) return user;
+        updatedUser = {
+          ...user,
+          emailed: true,
+          emailedAt: sentAt,
+          emailSendCount: (Number(user.emailSendCount) || 0) + 1
+        };
+        return updatedUser;
+      });
+      return updatedUser;
+    }
+
+    function showEmailedState(link, user){
+      const card = link.closest(".user-card");
+      const row = card && card.querySelector(".row");
+      if (!row) return;
+
+      card.classList.add("is-emailed");
+      link.classList.add("is-repeat");
+      link.textContent = "Email again";
+
+      const userState = {
+        emailed: true,
+        emailedAt: user && user.emailedAt,
+        emailSendCount: Number(user && user.emailSendCount) || 1
+      };
+      const meta = getEmailedMeta(userState);
+
+      const statusMarkup = emailedStatusHtml(userState).trim();
+      const existingStatus = card.querySelector(".email-status");
+      if (existingStatus) existingStatus.outerHTML = statusMarkup;
+      else row.insertAdjacentHTML("beforebegin", statusMarkup);
+
+      let chip = row.querySelector(".chip.sent");
+      if (!chip) {
+        chip = document.createElement("span");
+        chip.className = "chip sent";
+        const emailChip = row.querySelector(".copy[data-copy]");
+        if (emailChip && emailChip.nextSibling) row.insertBefore(chip, emailChip.nextSibling);
+        else row.appendChild(chip);
       }
+      chip.textContent = `Emailed${meta.count > 1 ? ` x${meta.count}` : ""}`;
+      chip.title = meta.title;
+    }
+
+    function sendEmailFlag(link){
+      const sentAt = new Date().toISOString();
+      const payload = {
+        email: link.dataset.email || "",
+        username: link.dataset.username || "",
+        name: link.dataset.name || "",
+        profile: link.dataset.profile || "",
+        provider: link.dataset.provider || "",
+        subject: link.dataset.subject || ""
+      };
+
+      const updatedUser = updateLocalEmailedState(payload.email, sentAt) || {
+        emailed: true,
+        emailedAt: sentAt,
+        emailSendCount: 1
+      };
+      showEmailedState(link, updatedUser);
+
+      const body = JSON.stringify(payload);
+      if (navigator.sendBeacon) {
+        const blob = new Blob([body], { type: "application/json" });
+        if (navigator.sendBeacon("/email/mark-sent", blob)) return;
+      }
+
+      fetch("/email/mark-sent", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body,
+        keepalive:true
+      }).catch(()=>{});
+    }
+
+    list.addEventListener("click",(e)=>{
+      const link = e.target.closest("a[data-email-action]");
+      if (!link) return;
+      sendEmailFlag(link);
     });
 
     async function runSearch(payload){
@@ -899,6 +2037,7 @@
 
       if(data.error){
         meta.innerHTML = `<span class="error">Error:</span> ${data.message || data.error}`;
+        if (emptyState) emptyState.style.display = "none";
         results.style.display = "block";
         return;
       }
@@ -910,12 +2049,87 @@
 
       meta.textContent = queryToText(data.query);
       countInfo.textContent = `GitHub total (raw): ${data.totalCountRaw || 0} | Page ${data.query.page} of ~${estimatedPages} | This page after filter: ${data.totalCountAfterFilter}`;
-      renderPager(data.query.page, lastEstimatedPages);
-
       // Keep query for paging
       lastPayload = data.query;
+      renderPager(data.query.page, lastEstimatedPages);
 
       results.style.display = "block";
+      if (emptyState) emptyState.style.display = "none";
+      loadRateLimit();
+    }
+
+    async function runWebLookup(){
+      const target = webLookupTarget ? webLookupTarget.value.trim() : "";
+      const maxPages = webLookupMaxPages ? parseInt(webLookupMaxPages.value, 10) || 25 : 25;
+      if (!target) {
+        showToast("Enter a website or domain");
+        return false;
+      }
+
+      const res = await fetch("/web/contact-lookup",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          target,
+          maxPages,
+          emailCategories: getSelectedEmailCategories()
+        })
+      });
+      const data = await res.json();
+      lastUsers = data && Array.isArray(data.users) ? data.users : [];
+
+      if(data.error){
+        meta.innerHTML = `<span class="error">Error:</span> ${data.message || data.error}`;
+        if (emptyState) emptyState.style.display = "none";
+        results.style.display = "block";
+        return;
+      }
+
+      lastPayload = null;
+      lastEstimatedPages = 1;
+      renderUsers(lastUsers);
+      resultActions.style.display = lastUsers.length ? "flex" : "none";
+      meta.textContent = webLookupToText(data);
+      countInfo.textContent = `Website contacts: ${lastUsers.length} | Pages scanned: ${data.pagesScanned || 0}`;
+      if (pagerEl) pagerEl.innerHTML = "";
+      if (pageJumpInput) {
+        pageJumpInput.value = "";
+        pageJumpInput.removeAttribute("max");
+        pageJumpInput.disabled = true;
+      }
+      results.style.display = "block";
+      if (emptyState) emptyState.style.display = "none";
+      return true;
+    }
+
+    async function loadEmailedProfiles(){
+      const res = await fetch("/email/emailed-profiles?limit=1000");
+      const data = await res.json();
+
+      if(data.error){
+        meta.innerHTML = `<span class="error">Error:</span> ${data.message || data.error}`;
+        if (emptyState) emptyState.style.display = "none";
+        results.style.display = "block";
+        return;
+      }
+
+      lastUsers = data && Array.isArray(data.users) ? data.users : [];
+      lastPayload = null;
+      lastEstimatedPages = 1;
+      renderUsers(lastUsers);
+      resultActions.style.display = lastUsers.length ? "flex" : "none";
+      meta.textContent = lastUsers.length
+        ? "Emailed profiles from SQLite, newest first"
+        : "No emailed profiles found yet";
+      countInfo.textContent = `Emailed profiles: ${lastUsers.length}`;
+      if (pagerEl) pagerEl.innerHTML = "";
+      if (pageJumpInput) {
+        pageJumpInput.value = "";
+        pageJumpInput.removeAttribute("max");
+        pageJumpInput.disabled = true;
+      }
+      results.style.display = "block";
+      if (emptyState) emptyState.style.display = "none";
     }
 
     // Simple loading wrapper for async actions
@@ -923,11 +2137,15 @@
       try{
         loadingEl && loadingEl.classList.add("show");
         if (searchBtn) searchBtn.disabled = true;
+        if (webLookupBtn) webLookupBtn.disabled = true;
+        if (showEmailedBtn) showEmailedBtn.disabled = true;
         setPagerLoading(true);
-        await fn();
+        return await fn();
       } finally {
         loadingEl && loadingEl.classList.remove("show");
         if (searchBtn) searchBtn.disabled = false;
+        if (webLookupBtn) webLookupBtn.disabled = false;
+        if (showEmailedBtn) showEmailedBtn.disabled = false;
         setPagerLoading(false);
       }
     }
@@ -942,10 +2160,29 @@
         page: 1,
         emailOnly: document.getElementById("emailOnly").checked,
         scrapeWebsite: document.getElementById("scrapeWebsite").checked,
-        scrapeReadme: document.getElementById("scrapeReadme").checked
+        scrapeReadme: document.getElementById("scrapeReadme").checked,
+        scrapeRepoDocs: document.getElementById("scrapeRepoDocs").checked,
+        scrapeCommits: document.getElementById("scrapeCommits").checked,
+        emailCategories: getSelectedEmailCategories()
       };
       await withLoading(()=>runSearch(payload));
+      closeSearchModal();
     });
+
+    if (webLookupBtn) {
+      webLookupBtn.addEventListener("click", async ()=>{
+        const ok = await withLoading(runWebLookup);
+        if (ok) closeSearchModal();
+      });
+    }
+
+    if (personalMailOnlyBtn) {
+      personalMailOnlyBtn.addEventListener("click", selectPersonalMailOnly);
+    }
+
+    if (allMailTypesBtn) {
+      allMailTypesBtn.addEventListener("click", selectAllMailTypes);
+    }
 
     if (pagerEl) {
       pagerEl.addEventListener("click", (e)=>{
@@ -958,19 +2195,61 @@
       });
     }
 
-    // Rebuild avatar compose links when provider or sender name changes
+    if (pageJumpForm) {
+      pageJumpForm.addEventListener("submit", (e)=>{
+        e.preventDefault();
+        if (!lastPayload || !pageJumpInput) {
+          showToast("Run a search first");
+          return;
+        }
+
+        const requestedPage = parseInt(pageJumpInput.value, 10);
+        if (!Number.isFinite(requestedPage) || requestedPage < 1) {
+          showToast("Enter a valid page number");
+          syncPageJump(lastPayload.page, lastEstimatedPages);
+          return;
+        }
+
+        const maxPage = Math.max(1, lastEstimatedPages || 1);
+        const page = Math.min(requestedPage, maxPage);
+        if (page !== requestedPage) {
+          showToast(`Showing page ${page}; GitHub search is limited to ${maxPage} pages`);
+        }
+        if (page === lastPayload.page) {
+          syncPageJump(lastPayload.page, lastEstimatedPages);
+          return;
+        }
+
+        withLoading(()=>runSearch({ ...lastPayload, page }));
+      });
+    }
+
+    if (showEmailedBtn) {
+      showEmailedBtn.addEventListener("click", ()=>{
+        withLoading(loadEmailedProfiles);
+      });
+    }
+
+    // Rebuild direct email links when compose settings change.
     composeProviderEl.addEventListener("change", ()=>{
-      if(lastPayload){ withLoading(()=>runSearch({ ...lastPayload })); }
+      if(lastUsers && lastUsers.length){ renderUsers(lastUsers); }
     });
     senderNameEl.addEventListener("change", ()=>{
-      if(lastPayload){ withLoading(()=>runSearch({ ...lastPayload })); }
+      if(lastUsers && lastUsers.length){ renderUsers(lastUsers); }
+    });
+    document.querySelectorAll('input[name="emailTpl"]').forEach((input)=>{
+      input.addEventListener("change", ()=>{
+        if(lastUsers && lastUsers.length){ renderUsers(lastUsers); }
+      });
     });
 
     // Reset form and clear results
     resetBtn.addEventListener("click", ()=>{
       form.reset();
       document.getElementById("perPage").value = 20;
+      if (webLookupMaxPages) webLookupMaxPages.value = 25;
       results.style.display = "none";
+      if (emptyState) emptyState.style.display = "grid";
       list.innerHTML = "";
       meta.textContent = "";
       countInfo.textContent = "";
@@ -979,6 +2258,11 @@
       lastUsers = [];
       lastEstimatedPages = 1;
       if (pagerEl) pagerEl.innerHTML = "";
+      if (pageJumpInput) {
+        pageJumpInput.value = "";
+        pageJumpInput.removeAttribute("max");
+        pageJumpInput.disabled = true;
+      }
     });
 
     // Copy all emails from current page
@@ -995,6 +2279,8 @@
       copyToClipboard(emails.join("\n"));
     });
 
+    refreshRateBtn.addEventListener("click", loadRateLimit);
+
     // Export CSV of current page
     exportCsvBtn.addEventListener("click", ()=>{
       if(!lastUsers || !lastUsers.length){
@@ -1002,11 +2288,17 @@
         return;
       }
       const rows = [
-        ["username","name","email","location","company","createdAt","profile","blog"],
+        ["username","name","email","emailCategory","emailSource","nameSource","emailed","emailedAt","emailSendCount","location","company","createdAt","profile","blog"],
         ...lastUsers.map(u=>[
           u.username||"",
           u.name||"",
           u.email||"",
+          u.emailCategoryLabel||u.emailCategory||"",
+          u.emailSource||"",
+          u.nameSource||"",
+          u.emailed ? "yes" : "no",
+          u.emailedAt||"",
+          u.emailSendCount||0,
           u.location||"",
           u.company||"",
           u.createdAt||"",
@@ -1042,6 +2334,7 @@
       localStorage.setItem("theme", next);
       applyTheme(next);
     });
+    loadRateLimit();
   </script>
 </body>
 </html>
